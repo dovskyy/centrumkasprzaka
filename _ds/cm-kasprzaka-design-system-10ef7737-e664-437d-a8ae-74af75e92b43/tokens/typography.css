@@ -1,12 +1,12 @@
 :root{
 --text-display-1:clamp(44px,5.2vw,76px);
---text-display-2:clamp(36px,4vw,56px);
+--text-display-2:clamp(2rem, 1.4rem + 2.5vw, 3.25rem);
 --text-h1:40px;
---text-h2:32px;
+--text-h2:clamp(1.75rem, 1.3rem + 1.9vw, 2.5rem);
 --text-h3:24px;
 --text-h4:20px;
 --text-body-lg:18px;
---text-body:16px;
+--text-body-size:1.0625rem;
 --text-body-sm:15px;
 --text-caption:13px;
 --text-eyebrow:13px;
@@ -14,12 +14,12 @@
 --leading-tight:1.06;
 --leading-heading:1.18;
 --leading-snug:1.35;
---leading-body:1.62;
+--leading-body:1.55;
 
 --tracking-display:-0.025em;
 --tracking-heading:-0.015em;
 --tracking-body:0;
---tracking-eyebrow:0.14em;
+--tracking-eyebrow:0.09em;
 
 --weight-light:300;
 --weight-regular:400;

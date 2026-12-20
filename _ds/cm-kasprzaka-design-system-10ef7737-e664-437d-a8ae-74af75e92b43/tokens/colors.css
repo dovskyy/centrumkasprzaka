@@ -51,7 +51,7 @@
 /* Semantic aliases */
 --text-strong:var(--navy-900);
 --text-body:var(--grey-700);
---text-muted:var(--grey-500);
+--text-muted:var(--grey-600);
 --text-inverse:var(--white);
 --text-link:var(--blue-600);
 --text-link-hover:var(--blue-700);

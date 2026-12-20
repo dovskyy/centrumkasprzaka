@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/inc/tresc.php';
+require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php';
 $TRESC = cmk_tresc();
 
 // Strona renderuje sie po stronie klienta, wiec Google/scraper Facebooka widza tylko to,
@@ -28,10 +28,13 @@ if ($wpisPhp !== null) {
 }
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
+<link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
 <title><?= htmlspecialchars($seoTytul) ?></title>
 <meta name="description" content="<?= htmlspecialchars($seoOpis) ?>">
 <link rel="canonical" href="<?= htmlspecialchars($seoUrl) ?>">
@@ -112,21 +115,7 @@ if ($wpisPhp !== null) {
   *:focus-visible { outline:3px solid var(--blue-200); outline-offset:2px; }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 
-  .nav-toggle { display:none; align-items:center; justify-content:center; width:42px; height:42px; border-radius:var(--radius-pill); border:1px solid rgba(14,26,60,.14); background:transparent; color:var(--navy-900); cursor:pointer; flex-shrink:0; padding:0; }
-  .nav-toggle .icon-close { display:none; }
-  .nav-toggle[aria-expanded="true"] .icon-menu { display:none; }
-  .nav-toggle[aria-expanded="true"] .icon-close { display:block; }
-  .mobile-menu a:hover { background:var(--navy-050); }
-  @media (max-width:1000px) {
-    .nav-links, .nav-cta { display:none !important; }
-    .nav-toggle { display:inline-flex !important; margin-left:auto; }
-  }
-  @media (min-width:1001px) {
-    .mobile-menu { display:none !important; }
-  }
-  @media (max-width:400px) {
-    .brand-text { max-width:120px; font-size:13.5px; }
-  }
+<?php cmk_uklad_css(); ?>
 
   @keyframes kalOverlayIn { from { opacity:0; } to { opacity:1; } }
   @keyframes kalCardIn { from { opacity:0; transform:translateY(22px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
@@ -150,9 +139,9 @@ if ($wpisPhp !== null) {
   }
 
   .ak-filtry { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:32px; }
-  .ak-filtr { padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:14px; font-weight:var(--weight-medium); cursor:pointer; transition:var(--transition-control); }
+  .ak-filtr { padding:9px 16px; border-radius:var(--radius-control); font-family:var(--font-display); font-size:14px; font-weight:var(--weight-medium); cursor:pointer; transition:var(--transition-control); }
 
-  #wpis-tresc { display:flex; flex-direction:column; gap:16px; font-size:var(--text-body); line-height:var(--leading-body); color:var(--navy-800); }
+  #wpis-tresc { display:flex; flex-direction:column; gap:16px; font-size:var(--text-body-size); line-height:var(--leading-body); color:var(--navy-800); }
   #wpis-tresc p { margin:0; }
   #wpis-tresc h3 { margin:8px 0 0; font-size:20px; color:var(--navy-900); }
   #wpis-tresc ul { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:6px; }
@@ -163,50 +152,12 @@ if ($wpisPhp !== null) {
 
 <div lang="pl" style="min-height:100vh; background:var(--white);">
 
-  <header style="position:sticky; top:0; z-index:50;">
-    <div style="background:rgba(255,255,255,.98); backdrop-filter:blur(22px) saturate(180%); -webkit-backdrop-filter:blur(22px) saturate(180%); border-bottom:1px solid rgba(14,26,60,.08);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:14px var(--gutter); display:flex; align-items:center; gap:24px;">
-        <a href="index.php" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--navy-900);">
-          <img src="uploads/assets-1786096163757-0x49.webp" alt="Centrum Medyczne Kasprzaka" width="42" height="42" style="display:block; width:42px; height:42px; flex-shrink:0;">
-          <span class="brand-text" style="font-family:var(--font-logo); font-weight:300; text-transform:uppercase; font-size:15px; letter-spacing:var(--tracking-heading); line-height:1.2; max-width:170px;">Centrum Medyczne Kasprzaka</span>
-        </a>
-        <nav class="nav-links" aria-label="Główna" style="margin-left:auto; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-          <a href="index.php#specjalizacje" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Specjalizacje</a>
-          <a href="specjalisci.php" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Specjaliści</a>
-          <a href="index.php#opinie" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Opinie</a>
-          <a href="cennik.php" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Cennik</a>
-          <a href="index.php#kontakt" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Kontakt</a>
-        </nav>
-        <div class="nav-cta" style="margin-left:auto; display:flex; align-items:center; gap:10px; flex-shrink:0; white-space:nowrap;">
-          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" onClick="{{ otworzKalendarz }}" icon="calendar-check" hint-size="auto,46px">Umów wizytę</x-import>
-        </div>
-        <button type="button" class="nav-toggle" aria-label="Otwórz menu" aria-expanded="{{ menuOtwarte }}" onClick="{{ toggleMenu }}">
-          <svg class="icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
-          <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
-        </button>
-      </div>
-    </div>
-
-    <sc-if value="{{ menuOtwarte }}" hint-placeholder-val="{{ false }}">
-      <div class="mobile-menu" style="border-top:1px solid rgba(14,26,60,.08); background:rgba(255,255,255,.98); backdrop-filter: blur(22px) saturate(180%);">
-        <div style="max-width:var(--container-max); margin:0 auto; padding:10px var(--gutter) 20px; display:flex; flex-direction:column; gap:2px;">
-          <a href="index.php#specjalizacje" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Specjalizacje</a>
-          <a href="specjalisci.php" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Specjaliści</a>
-          <a href="index.php#opinie" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Opinie</a>
-          <a href="cennik.php" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Cennik</a>
-          <a href="index.php#kontakt" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Kontakt</a>
-          <div style="margin-top:10px;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" onClick="{{ otworzKalendarzZMenu }}" icon="calendar-check" style="width:100%; justify-content:center;" hint-size="100%,46px">Umów wizytę</x-import>
-          </div>
-        </div>
-      </div>
-    </sc-if>
-  </header>
+<?php cmk_naglowek('aktualnosci'); ?>
 
   <main>
 
     <section aria-labelledby="tytul" style="background:var(--gradient-hero); color:var(--white);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:56px var(--gutter) 64px;">
+      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y-tight) var(--gutter);">
         <nav aria-label="Ścieżka" style="display:flex; align-items:center; gap:8px; font-size:14px; color:rgba(255,255,255,.66); margin-bottom:20px;">
           <a href="index.php" style="color:rgba(255,255,255,.82); text-decoration:none;">Strona główna</a>
           <span aria-hidden="true">/</span>
@@ -221,17 +172,17 @@ if ($wpisPhp !== null) {
         </nav>
         <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--blue-200); margin-bottom:14px;">Co u nas słychać</div>
         <sc-if value="{{ wpis }}">
-          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;">{{ wpis.tytul }}</h1>
+          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;">{{ wpis.tytul }}</h1>
         </sc-if>
         <sc-if value="{{ !wpis }}">
-          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;">Aktualności</h1>
+          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;">Aktualności</h1>
         </sc-if>
       </div>
     </section>
 
     <sc-if value="{{ wpis }}">
       <section aria-labelledby="wpis-h" style="background:var(--white);">
-        <div style="max-width:720px; margin:0 auto; padding:56px var(--gutter) 96px;">
+        <div style="max-width:720px; margin:0 auto; padding:var(--section-y-tight) var(--gutter) var(--section-y);">
           <h2 id="wpis-h" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">{{ wpis.tytul }}</h2>
 
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
@@ -279,7 +230,7 @@ if ($wpisPhp !== null) {
 
     <sc-if value="{{ !wpis }}">
       <section aria-labelledby="lista-h" style="background:var(--white);">
-        <div style="max-width:800px; margin:0 auto; padding:56px var(--gutter) 96px;">
+        <div style="max-width:800px; margin:0 auto; padding:var(--section-y-tight) var(--gutter) var(--section-y);">
           <h2 id="lista-h" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Lista aktualności</h2>
 
           <sc-if value="{{ pokazFiltry }}">
@@ -291,10 +242,10 @@ if ($wpisPhp !== null) {
           </sc-if>
 
           <sc-if value="{{ brakAktualnosci }}">
-            <p style="margin:0; font-size:var(--text-body); color:var(--text-muted);">Na razie nie mamy żadnych ogłoszeń — zaglądaj tu od czasu do czasu.</p>
+            <p style="margin:0; font-size:var(--text-body-size); color:var(--text-muted);">Na razie nie mamy żadnych ogłoszeń — zaglądaj tu od czasu do czasu.</p>
           </sc-if>
           <sc-if value="{{ brakWynikowFiltra }}">
-            <p style="margin:0; font-size:var(--text-body); color:var(--text-muted);">Brak wpisów w tej kategorii.</p>
+            <p style="margin:0; font-size:var(--text-body-size); color:var(--text-muted);">Brak wpisów w tej kategorii.</p>
           </sc-if>
 
           <sc-if value="{{ pokazListe }}">
@@ -331,37 +282,7 @@ if ($wpisPhp !== null) {
 
   </main>
 
-  <footer style="background:var(--surface-inverse); color:rgba(255,255,255,.72);">
-    <div style="max-width:var(--container-max); margin:0 auto; padding:56px var(--gutter) 28px; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:40px;">
-      <div>
-        <img src="uploads/assets-1786096163757-0x49.webp" alt="" width="40" height="40" style="display:block; width:40px; height:40px; margin-bottom:16px;">
-        <p style="margin:0; font-size:14.5px; line-height:1.65;">Centrum Medyczne Kasprzaka Sp. z o.o.<br>ul. Marcina Kasprzaka 31 lok. U7, 01-211 Warszawa<br>NIP: 5272935293 · REGON: 387123910</p>
-      </div>
-      <nav aria-label="Stopka — serwis">
-        <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--white); margin-bottom:16px;">Serwis</div>
-        <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:14.5px;">
-          <li><a href="index.php" style="color:rgba(255,255,255,.72); text-decoration:none;">Strona główna</a></li>
-          <li><a href="specjalisci.php" style="color:rgba(255,255,255,.72); text-decoration:none;">Specjaliści</a></li>
-          <li><a href="index.php#specjalizacje" style="color:rgba(255,255,255,.72); text-decoration:none;">Zakres usług</a></li>
-          <li><a href="cennik.php" style="color:rgba(255,255,255,.72); text-decoration:none;">Cennik</a></li>
-          <li><a href="aktualnosci.php" style="color:rgba(255,255,255,.72); text-decoration:none;">Aktualności</a></li>
-          <li><a href="index.php#kontakt" style="color:rgba(255,255,255,.72); text-decoration:none;">Kontakt</a></li>
-        </ul>
-      </nav>
-      <div>
-        <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--white); margin-bottom:16px;">Rejestracja</div>
-        <p style="margin:0 0 8px; font-size:14.5px;"><a href="tel:+48727500085" style="color:var(--white); font-weight:var(--weight-semibold); text-decoration:none;">727 500 085</a></p>
-        <p style="margin:0 0 8px; font-size:14.5px;"><a href="mailto:rejestracja@cmkasprzaka.pl" style="color:rgba(255,255,255,.72); text-decoration:none; word-break:break-all;">rejestracja@cmkasprzaka.pl</a></p>
-        <p style="margin:0; font-size:14.5px;">pon.–pt. 8:00–20:00, sob. 8:00–14:00</p>
-      </div>
-    </div>
-    <div style="border-top:1px solid rgba(255,255,255,.12);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:18px var(--gutter) 40px; font-size:13.5px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
-        <span>© 2026 Centrum Medyczne Kasprzaka</span>
-        <a href="panel/" style="color:rgba(255,255,255,.5); text-decoration:none;">Panel</a>
-      </div>
-    </div>
-  </footer>
+<?php cmk_stopka('aktualnosci'); ?>
 
   <sc-if value="{{ kalendarzOtwarty }}" hint-placeholder-val="{{ false }}">
     <div class="kalendarz-overlay" role="dialog" aria-modal="true" aria-labelledby="kalendarz-h" onClick="{{ zamknijKalendarz }}" style="position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(10,19,48,.6); backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%);">

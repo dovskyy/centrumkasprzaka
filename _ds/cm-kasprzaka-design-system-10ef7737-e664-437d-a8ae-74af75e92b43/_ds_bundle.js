@@ -280,7 +280,7 @@ function Button({
       fontSize: s.fs,
       fontWeight: 'var(--weight-semibold)',
       letterSpacing: '-0.005em',
-      borderRadius: 'var(--radius-pill)',
+      borderRadius: 'var(--radius-control)',
       cursor: disabled ? 'not-allowed' : 'pointer',
       textDecoration: 'none',
       transition: 'var(--transition-control)',
@@ -1940,7 +1940,7 @@ function SectionHeading({
     style: {
       fontFamily: 'var(--font-display)',
       fontSize: 'var(--text-h2)',
-      fontWeight: 'var(--weight-extrabold)',
+      fontWeight: 'var(--weight-semibold)',
       letterSpacing: 'var(--tracking-display)',
       lineHeight: 'var(--leading-heading)',
       color: fg,

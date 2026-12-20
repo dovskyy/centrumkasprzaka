@@ -1,9 +1,12 @@
-<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/ikony.php'; $TRESC = cmk_tresc(); ?>
+<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; require_once __DIR__ . '/inc/ikony.php'; $TRESC = cmk_tresc(); ?>
 <!DOCTYPE html>
-<html>
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
+<link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
 <script>window.TRESC = <?= json_encode($TRESC, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
 <script src="./support.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,21 +78,7 @@
   *:focus-visible { outline:3px solid var(--blue-200); outline-offset:2px; }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 
-  .nav-toggle { display:none; align-items:center; justify-content:center; width:42px; height:42px; border-radius:var(--radius-pill); border:1px solid rgba(14,26,60,.14); background:transparent; color:var(--navy-900); cursor:pointer; flex-shrink:0; padding:0; }
-  .nav-toggle .icon-close { display:none; }
-  .nav-toggle[aria-expanded="true"] .icon-menu { display:none; }
-  .nav-toggle[aria-expanded="true"] .icon-close { display:block; }
-  .mobile-menu a:hover { background:var(--navy-050); }
-  @media (max-width:1120px) {
-    .nav-links, .nav-cta { display:none !important; }
-    .nav-toggle { display:inline-flex !important; margin-left:auto; }
-  }
-  @media (min-width:1121px) {
-    .mobile-menu { display:none !important; }
-  }
-  @media (max-width:400px) {
-    .brand-text { max-width:120px; font-size:13.5px; }
-  }
+<?php cmk_uklad_css(); ?>
 
   .spec-header-wrap {
     display:flex;
@@ -114,7 +103,7 @@
   .spec-slider-btn {
     width:44px;
     height:44px;
-    border-radius:var(--radius-pill);
+    border-radius:var(--radius-control);
     border:1px solid rgba(14,26,60,.14);
     background:var(--white);
     color:var(--navy-900);
@@ -144,131 +133,92 @@
     margin-top:0; 
     scrollbar-width:none; 
   }
+  @media (min-width:1200px) {
+    #specjalizacje:has(.spec-card--more:nth-child(-n+5)) .spec-slider-controls { display:none; }
+  }
   .spec-grid::-webkit-scrollbar { display:none; }
 
-  .spec-card { 
-    flex:0 0 222px; 
-    scroll-snap-align:start; 
-    position:relative; 
-    display:flex; 
-    flex-direction:column; 
-    justify-content:flex-start; 
-    gap:20px; 
-    padding:24px 24px 22px; 
-    border-radius:var(--radius-card); 
-    text-decoration:none !important; 
-    background:linear-gradient(135deg, #EBF3FD 0%, #E0EEFD 100%); 
-    border:1px solid #B6D4F9; 
-    box-shadow:0 4px 14px -2px rgba(15,98,208,.08); 
-    transition:all .35s cubic-bezier(.16,1,.3,1); 
-    overflow:hidden; 
+  .spec-card {
+    --accent:var(--blue-600);
+    --wash:#e4f0ff;
+    --edge:#cedff4;
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    flex:0 0 max(208px, calc((100% - 72px) / 5));
+    scroll-snap-align:start;
+    display:flex;
+    flex-direction:column;
+    gap:25px;
+    padding:20px;
+    border-radius:var(--radius-card);
+    border:1px solid var(--edge);
+    background:linear-gradient(155deg,var(--wash),#fff 88%);
+    box-shadow:0 3px 8px rgba(14,26,60,.04);
+    transition:var(--transition-control);
   }
-
-  .spec-card::before {
-    content:'';
+  .spec-card:nth-child(even):not(.spec-card--more) {
+    --accent:#087b79;
+    --wash:#e0f5f2;
+    --edge:#c7e5e3;
+  }
+  .spec-card__art {
     position:absolute;
-    top:0;
-    left:0;
-    right:0;
-    height:4px;
-    background:linear-gradient(90deg, var(--blue-600), var(--teal-500));
-    opacity:1;
-    transition:opacity .35s ease;
-  }
-
-  .spec-card:hover { 
-    text-decoration:none !important; 
-    transform:translateY(-4px); 
-    background:linear-gradient(135deg, #DEEBFD 0%, #D3E5FC 100%); 
-    border-color:var(--blue-500); 
-    box-shadow:0 14px 28px -6px rgba(15,98,208,.18); 
-  }
-
-  /* Static Background Watermark Icon - NO ANIMATIONS */
-  .spec-card__bg-icon {
-    position:absolute;
-    right:-18px;
-    bottom:-22px;
-    width:105px;
-    height:105px;
-    color:var(--blue-600);
-    opacity:0.08;
-    filter:none;
+    z-index:-1;
+    width:142px;
+    height:142px;
+    top:-28px;
+    right:-23px;
+    color:var(--accent);
+    opacity:.13;
+    transform:rotate(-12deg);
+    mask-image:linear-gradient(black 50%,transparent 90%);
     pointer-events:none;
-    transform:rotate(-6deg);
-    z-index:0;
+    transition:transform .35s ease, opacity .35s ease;
   }
-
-  .spec-card__header { display:flex; align-items:center; justify-content:space-between; width:100%; position:relative; z-index:1; }
-  
-  .spec-card__icon { 
-    width:56px; 
-    height:56px; 
-    border-radius:16px; 
-    display:grid; 
-    place-items:center; 
-    background:var(--white); 
-    color:var(--blue-600); 
-    border:1px solid rgba(27,118,238,.22); 
-    box-shadow:0 3px 10px rgba(15,98,208,.12); 
-    transition:all .35s cubic-bezier(.16,1,.3,1); 
+  .spec-card__icon {
+    display:grid;
+    place-items:center;
+    width:50px;
+    height:50px;
+    border-radius:var(--radius-md);
+    background:white;
+    color:var(--accent);
+    box-shadow:0 2px 6px rgba(14,26,60,.08);
   }
-  .spec-card:hover .spec-card__icon { 
-    background:var(--blue-600); 
-    color:var(--white); 
-    border-color:var(--blue-600); 
-    transform:scale(1.05); 
-    box-shadow:0 6px 16px rgba(15,98,208,.25); 
+  .spec-card__body { display:flex; flex-direction:column; gap:7px; }
+  .spec-card__title {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    font:var(--weight-bold) 19px/1.25 var(--font-display);
+    overflow-wrap:anywhere;
+    letter-spacing:var(--tracking-heading);
+    color:var(--navy-900);
   }
-
-  .spec-card__action { 
-    width:34px; 
-    height:34px; 
-    border-radius:50%; 
-    display:none; 
-    place-items:center; 
-    background:var(--white); 
-    color:var(--blue-600); 
-    border:1px solid rgba(27,118,238,.2); 
-    box-shadow:0 2px 6px rgba(15,98,208,.08); 
-    transition:all .35s cubic-bezier(.16,1,.3,1); 
+  .spec-card__action { display:flex; color:var(--accent); transition:transform .2s ease; }
+  .spec-card__desc { font-size:15px; line-height:1.42; color:var(--text-muted); }
+  .spec-card--more {
+    --accent:white;
+    --edge:var(--navy-700);
+    background:linear-gradient(145deg,var(--navy-700),var(--navy-900));
   }
-  .spec-card:hover .spec-card__action { 
-    background:var(--blue-600); 
-    color:var(--white); 
-    border-color:var(--blue-600); 
-    transform:translateX(4px); 
+  .spec-card--more .spec-card__icon { background:rgba(255,255,255,.12); }
+  .spec-card--more .spec-card__desc { color:var(--navy-100); }
+  .spec-card--more .spec-card__title { color:white; }
+  .spec-card:is(:hover,:focus-visible) {
+    text-decoration:none;
+    border-color:var(--accent);
+    box-shadow:0 7px 14px rgba(14,26,60,.10);
   }
-
-  .spec-card__body { display:flex; flex-direction:column; gap:6px; position:relative; z-index:1; }
-  .spec-card__title { 
-    font-family:var(--font-display); 
-    font-size:22.5px; 
-    line-height:1.25; 
-    font-weight:var(--weight-bold); 
-    letter-spacing:-0.018em; 
-    color:var(--navy-900); 
-    transition:color .25s ease; 
+  .spec-card--more:is(:hover,:focus-visible) { border-color:var(--navy-500); }
+  .spec-card:is(:hover,:focus-visible) .spec-card__art { opacity:.2; }
+  @media (prefers-reduced-motion:no-preference) {
+    .spec-card:is(:hover,:focus-visible) { transform:translateY(-3px); }
+    .spec-card:is(:hover,:focus-visible) .spec-card__art { transform:rotate(-6deg) scale(1.07); }
+    .spec-card:is(:hover,:focus-visible) .spec-card__action { transform:translateX(3px); }
   }
-  .spec-card:hover .spec-card__title { color:var(--blue-700); }
-  .spec-card__desc { font-size:14px; line-height:1.5; color:var(--navy-800); opacity:.82; }
-
-  .spec-card--more { 
-    background:linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%); 
-    border:1px solid var(--navy-700); 
-  }
-  .spec-card--more .spec-card__bg-icon { color:var(--white); opacity:0.1; }
-  .spec-card--more .spec-card__title { color:var(--white); }
-  .spec-card--more .spec-card__desc { color:rgba(255,255,255,.8); opacity:1; }
-  .spec-card--more .spec-card__icon { 
-    background:rgba(255,255,255,.1); 
-    color:var(--white); 
-    border-color:rgba(255,255,255,.15); 
-    box-shadow:none; 
-  }
-  .spec-card--more:hover .spec-card__icon { background:var(--blue-600); color:var(--white); }
-  .spec-card--more .spec-card__action { background:rgba(255,255,255,.08); color:rgba(255,255,255,.8); border-color:transparent; }
-  .spec-card--more:hover .spec-card__action { background:var(--white); color:var(--navy-900); }
 
   .visit-photo-wrap { min-height:420px; }
   .visit-photo { height:480px; }
@@ -277,13 +227,13 @@
     .visit-photo { height:280px; }
   }
 
-  .hero-phone-btn { 
-    flex-shrink:0; 
+  .hero-phone-btn {
+    flex-shrink:0;
     background: var(--white) !important;
     color: var(--navy-900) !important;
     border: 1px solid var(--border-subtle) !important;
     transition: all 0.35s ease !important;
-    border-radius: var(--radius-md) !important;
+    border-radius: var(--radius-control) !important;
   }
   .hero-phone-btn:hover, .hero-phone-btn:focus-visible {
     background: var(--white) !important;
@@ -291,7 +241,7 @@
     border-color: var(--grey-300) !important;
     box-shadow: 0 8px 24px rgba(14, 26, 60, 0.12), 0 2px 8px rgba(14, 26, 60, 0.06) !important;
     transform: translateY(-2px);
-    outline: none !important;
+
   }
   @media (max-width:760px) {
     .hero-copy { padding-bottom:48px !important; margin-top:-25px !important; }
@@ -323,45 +273,14 @@
     background:var(--white) !important;
     color:var(--success-600) !important;
     border-color:var(--border-default) !important;
-    outline:none !important;
+
   }
 
-  /* Styl Premium dla guzików w sekcji Hero i na pasku nawigacji (Header) */
-  .hero-copy .cta-book-btn, header .cta-book-btn { 
-    transition: background .35s ease, border-color .35s ease, color .35s ease, box-shadow .35s ease;
-    background: var(--teal-500) !important;
-    color: var(--white) !important;
-    border: none !important;
-    box-shadow: 0 4px 12px rgba(20, 168, 160, 0.25) !important;
-    border-radius: var(--radius-md) !important;
+  @media (max-width:380px) {
+    .hero-copy .cta-book-btn { padding-inline:12px !important; font-size:14px !important; }
+    .hero-header-wrap .hero-h1 { font-size:10vw !important; }
+    .hero-header-wrap img { height:64px !important; }
   }
-  .hero-copy .cta-book-btn:hover, .hero-copy .cta-book-btn:focus-visible,
-  header .cta-book-btn:hover, header .cta-book-btn:focus-visible {
-    background: var(--white) !important;
-    color: var(--teal-600) !important;
-    border-color: var(--teal-500) !important;
-    box-shadow: 0 0 0 2px var(--teal-500), 0 4px 12px rgba(20, 168, 160, 0.25) !important;
-    outline: none !important;
-  }
-  .cta-book-btn span[aria-hidden="true"] {
-    transition:transform .12s ease-in, opacity .12s ease-in;
-  }
-  .cta-book-btn:hover span[aria-hidden="true"], .cta-book-btn:focus-visible span[aria-hidden="true"] {
-    transform:scale(.3) rotate(-25deg);
-    opacity:0;
-  }
-  .cta-book-btn:hover span[aria-hidden="true"], .cta-book-btn:focus-visible span[aria-hidden="true"] {
-    -webkit-mask-image:none !important;
-    mask-image:none !important;
-    background-color:transparent !important;
-    background-image:url('uploads/znany-lekarz2.webp') !important;
-    background-size:contain !important;
-    background-position:center !important;
-    background-repeat:no-repeat !important;
-    image-rendering:auto;
-    animation:ctaIconIn .3s cubic-bezier(.34,1.56,.64,1) .12s forwards;
-  }
-  @keyframes ctaIconIn { 0% { transform:scale(.3) rotate(20deg); opacity:0; } 70% { transform:scale(1.15) rotate(0); opacity:1; } 100% { transform:scale(1) rotate(0); opacity:1; } }
 
   /* Złoto gwiazdki oceny. Wspólne dla obu platform — gwiazdka znaczy "ocena", platformę identyfikuje jej własny znak.
      Nie trafia do tokenów DS, bo to konwencja serwisów z opiniami, a nie kolor marki CMK. */
@@ -369,27 +288,27 @@
   .u-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .u-num { font-variant-numeric:tabular-nums; }
 
-  /* Pasek ocen — wariant "glass" wzorca StatBar z design systemu, wyniesiony między hero a specjalizacje. */
-  .hero-proof { max-width:560px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding:18px 22px; border-radius:var(--radius-lg); background:var(--glass-bg); border:var(--glass-border); backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur); }
-  .hero-proof-bridge { max-width:900px; margin:-24px auto 0; padding:0 var(--gutter); position:relative; z-index:5; }
-  .hero-proof--bridge { max-width:none; margin:0 auto; background:rgba(255,255,255,.85); border:1px solid rgba(14,26,60,.12); box-shadow:var(--shadow-sm); backdrop-filter:blur(16px) saturate(180%); -webkit-backdrop-filter:blur(16px) saturate(180%); }
-  .hero-proof--bridge .hero-proof__item, .hero-proof--bridge a.hero-proof__item:hover, .hero-proof--bridge .hero-proof__value { color:var(--navy-900); }
-  .hero-proof--bridge .hero-proof__label { color:var(--navy-700); }
-  .hero-proof--bridge .hero-proof__item + .hero-proof__item { border-left-color: rgba(14,26,60,.12); }
-  @media (max-width:520px) {
-    .hero-proof-bridge { margin-top:-16px; }
+  .hero-proof-bridge { position:relative; max-width:920px; margin:-42px auto 0; padding:0 var(--gutter); }
+  .hero-proof {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    padding:20px 0;
+    background:rgba(255,255,255,.97);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius-card);
+    box-shadow:0 6px 20px rgba(14,26,60,.08);
   }
-  .hero-proof__item { display:flex; flex-direction:column; justify-content:center; gap:5px; min-height:46px; text-decoration:none; color:var(--white); border-radius:var(--radius-xs); transition:var(--transition-control); }
-  .hero-proof__item + .hero-proof__item { padding-left:20px; border-left:1px solid rgba(255,255,255,.22); }
-  a.hero-proof__item:hover { color:var(--white); text-decoration:none; }
-  a.hero-proof__item:hover .hero-proof__value { text-decoration:underline; text-underline-offset:3px; }
-  .hero-proof__value { display:flex; align-items:center; gap:7px; font-family:var(--font-display); font-size:22px; font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:1; color:var(--white); }
-  .hero-proof__label { display:flex; align-items:center; gap:6px; font-size:13px; line-height:1.3; color:rgba(255,255,255,.72); }
-  @media (max-width:520px) {
-    .hero-proof { grid-template-columns:1fr 1fr; gap:12px; padding:16px 18px; }
-    .hero-proof__item + .hero-proof__item { padding-left:14px; }
-    .hero-proof__item:nth-child(3) { grid-column:1 / -1; padding-left:0; padding-top:12px; border-left:none; border-top:1px solid rgba(255,255,255,.22); }
-    .hero-proof--bridge .hero-proof__item:nth-child(3) { border-top-color: rgba(14,26,60,.12); }
+  .hero-proof__item { display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center; color:var(--navy-900); }
+  .hero-proof__item + .hero-proof__item { border-left:1px solid var(--border-subtle); }
+  .hero-proof__item:hover { text-decoration:none; color:var(--blue-700); }
+  .hero-proof__value { display:flex; gap:6px; align-items:center; font:700 25px/1.2 var(--font-display); letter-spacing:var(--tracking-display); }
+  .hero-proof__label { display:flex; align-items:center; gap:6px; color:var(--navy-700); font-size:15px; line-height:1.3; text-wrap:balance; }
+  @media (max-width:600px) {
+    .hero-proof-bridge { margin-top:-24px; }
+    .hero-proof { padding:16px 0; }
+    .hero-proof__value { font-size:20px; }
+    .hero-proof__label { font-size:13px; }
+    .hero-proof__label img { display:none; }
   }
 
   /* Zespol/Specjalisci na stronie glownej: na desktopie stale 4 kolumny (jeden pelny rzad),
@@ -411,7 +330,7 @@
   .ocena-pigulka:hover { color:var(--navy-900); text-decoration:none; border-color:var(--blue-200); box-shadow:var(--shadow-sm); }
   @media (max-width:520px) { .mobile-hide-google-text { display:none !important; } }
 
-  .reviews-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px; width:100%; text-align:left; }
+  .reviews-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:24px; width:100%; text-align:left; }
   .swipe-indicator { display:none; }
   @media (max-width:960px) {
     .reviews-grid { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:16px; -webkit-overflow-scrolling:touch; gap:16px; scroll-padding:0; margin:0; padding-left:0; padding-right:0; width:100%; align-self:stretch; }
@@ -456,51 +375,13 @@
     .ak-featured-tytul { font-size:21px; }
   }
   @media (prefers-reduced-motion: reduce) { .ak-featured-slide { transition:none; } }
+
 </style>
 </helmet>
 
 <div lang="pl" style="min-height:100vh; background:var(--white);">
 
-  <header style="position:sticky; top:0; z-index:50;">
-
-    <div style="background:rgba(255,255,255,.98); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border-bottom: 1px solid rgba(14,26,60,.08)">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:14px var(--gutter); display:flex; align-items:center; gap:24px;">
-        <a href="#" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--navy-900);">
-          <img src="uploads/assets-1786096163757-0x49.webp" alt="Centrum Medyczne Kasprzaka" width="42" height="42" style="display:block; width:42px; height:42px; flex-shrink:0;">
-          <span class="brand-text" style="font-family:var(--font-logo); font-weight:400; text-transform:uppercase; font-size:15px; letter-spacing:var(--tracking-heading); line-height:1.2; max-width:170px;">Centrum Medyczne <span style="font-weight:200;">Kasprzaka</span></span>
-        </a>
-        <nav class="nav-links" aria-label="Główna" style="margin-left:auto; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-          <a href="#specjalizacje" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Specjalizacje</a>
-          <a href="#zespol" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Specjaliści</a>
-          <a href="#opinie" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Opinie</a>
-          <a href="cennik.php" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Cennik</a>
-          <a href="#kontakt" style="padding:9px 16px; border-radius:var(--radius-pill); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none; white-space:nowrap; transition:var(--transition-control);" style-hover="background:rgba(255,255,255,.75); box-shadow:inset 0 0 0 1px rgba(14,26,60,.08);">Kontakt</a>
-        </nav>
-        <div class="nav-cta" style="margin-left:auto; display:flex; align-items:center; gap:10px; flex-shrink:0; white-space:nowrap;">
-          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarz }}" icon="calendar-check" hint-size="auto,46px">Umów wizytę</x-import>
-        </div>
-        <button type="button" class="nav-toggle" aria-label="Otwórz menu" aria-expanded="{{ menuOtwarte }}" onClick="{{ toggleMenu }}">
-          <svg class="icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
-          <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
-        </button>
-      </div>
-    </div>
-
-    <sc-if value="{{ menuOtwarte }}" hint-placeholder-val="{{ false }}">
-      <div class="mobile-menu" style="border-top:1px solid rgba(14,26,60,.08); background:rgba(255,255,255,.98); backdrop-filter: blur(22px) saturate(180%);">
-        <div style="max-width:var(--container-max); margin:0 auto; padding:10px var(--gutter) 20px; display:flex; flex-direction:column; gap:2px;">
-          <a href="#specjalizacje" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Specjalizacje</a>
-          <a href="#zespol" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Specjaliści</a>
-          <a href="#opinie" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Opinie</a>
-          <a href="cennik.php" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Cennik</a>
-          <a href="#kontakt" onClick="{{ closeMenu }}" style="padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; font-weight:var(--weight-medium); color:var(--navy-800); text-decoration:none;">Kontakt</a>
-          <div style="margin-top:10px;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarzZMenu }}" icon="calendar-check" style="width:100%; justify-content:center;" hint-size="100%,46px">Umów wizytę</x-import>
-          </div>
-        </div>
-      </div>
-    </sc-if>
-  </header>
+<?php cmk_naglowek('index'); ?>
 
   <main id="tresc">
 
@@ -508,7 +389,7 @@
       
       <!-- Tło ze zdjęciem po prawej stronie (zmniejszona skala) -->
       <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; background: #0e1a3c;">
-        <img class="hero-bg-img" src="uploads/cmk_exterior.webp" alt="" style="position: absolute; right: 0; top: 0; bottom: 0; width: 75%; max-width: 1150px; height: 100%; object-fit: cover; object-position: right center; filter: brightness(0.9) contrast(1.15) saturate(0.9); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%); mask-image: linear-gradient(to right, transparent 0%, black 30%); transform: translateY(-20px) rotate(-3.5deg) scale(1.15); transform-origin: right center;">
+        <img class="hero-bg-img" fetchpriority="high" src="uploads/cmk_exterior.webp" alt="" style="position: absolute; right: 0; top: 0; bottom: 0; width: 75%; max-width: 1150px; height: 100%; object-fit: cover; object-position: right center; filter: brightness(0.9) contrast(1.15) saturate(0.9); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%); mask-image: linear-gradient(to right, transparent 0%, black 30%); transform: translateY(-20px) rotate(-3.5deg) scale(1.15); transform-origin: right center;">
         <!-- Gradient z lewej łagodnie tonujący zdjęcie -->
         <div class="hero-bg-grad-x" style="position: absolute; inset: 0; background: linear-gradient(to right, #0e1a3c 0%, rgba(14,26,60,0.95) 25%, rgba(14,26,60,0.3) 60%, transparent 100%); pointer-events: none;"></div>
         <!-- Gradient od dołu do przyciemnienia sekcji -->
@@ -525,25 +406,16 @@
           <p style="margin:0 0 32px; font-size:var(--text-body-lg); line-height:var(--leading-body); color:rgba(255,255,255,.78); max-width:520px; text-wrap:pretty;">Konsultacje doświadczonych lekarzy i diagnostyka USG bez skierowania. Zapewniamy profesjonalną opiekę i szybkie terminy.</p>
           <div style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarz }}" size="lg" icon="calendar-check" hint-size="auto,56px">Umów wizytę online</x-import>
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="hero-phone-btn" as="a" href="tel:+48727500085" variant="onDark" size="lg" icon="phone" hint-size="auto,56px"><span class="hero-phone-label">Zadzwoń: 727 500 085</span></x-import>
+            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="hero-phone-btn" aria-label="Zadzwoń do rejestracji, <?= CMK_TELEFON ?>" as="a" href="<?= CMK_TELEFON_HREF ?>" variant="onDark" size="lg" icon="phone" hint-size="auto,56px"><span class="hero-phone-label">Zadzwoń: <?= CMK_TELEFON ?></span></x-import>
           </div>
 
         </div>
 
-        <!-- Backup postaci lekarza (zakomentowany, by nie wpływał na układ flex):
-        <div style="position: relative; align-self: flex-end; display: flex; justify-content: center; margin-left: auto;">
-          <div aria-hidden="true" style="position: absolute; left: 50%; bottom: -10%; width: 160%; aspect-ratio: 1; transform: translateX(calc(-50% - 20px)); background: radial-gradient(circle, rgba(14,26,60, 0.85) 0%, rgba(14,26,60, 0.3) 50%, transparent 75%); pointer-events: none; z-index: 0; mix-blend-mode: multiply;"></div>
-          <div aria-hidden="true" style="position: absolute; left: 50%; bottom: 10%; width: 100%; aspect-ratio: 1; transform: translateX(calc(-50% - 20px)); background: radial-gradient(circle, rgba(255,255,255, 0.1) 0%, transparent 60%); pointer-events: none; z-index: 0; mix-blend-mode: overlay;"></div>
-          <img src="uploads/doctor-5-transparent.webp" alt="Lekarz Centrum Medycznego Kasprzaka" style="position: relative; z-index: 1; display: block; max-width: 374px; height: auto; filter: drop-shadow(0 0 20px rgba(14,26,60, 0.8)) drop-shadow(0 25px 45px rgba(0,0,0, 0.5)); width: 100%; flex-grow: 15; object-fit: fill; transform: translateX(-20px);">
-        </div>
-        -->
       </div>
     </section>
 
-    <!-- Pasek ocen wyniesiony między hero a specjalizacje: nachodzi w połowie na obie sekcje. -->
     <div class="hero-proof-bridge">
-      <!-- Zadowoleni pacjenci (Odnośnik do ZnanyLekarz) -->
-      <div class="hero-proof hero-proof--bridge">
+      <div class="hero-proof">
         <a class="hero-proof__item" href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka" target="_blank" rel="noopener noreferrer">
           <span class="hero-proof__value">
             <span class="u-num">1000+</span>
@@ -571,9 +443,9 @@
     </div>
 
     <section id="specjalizacje" aria-labelledby="spec-h" style="background:var(--white);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:96px var(--gutter);">
+      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
         <div class="spec-header-wrap">
-          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" eyebrow="Czym się zajmujemy" title="Wybierz specjalizację" lead="Poradnie dla dzieci i dorosłych oraz własna pracownia USG — wszystko pod jednym adresem." hint-size="100%,160px"></x-import>
+          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Wybierz specjalizację" lead="Poradnie dla dzieci i dorosłych oraz własna pracownia USG — wszystko pod jednym adresem." hint-size="100%,160px"></x-import>
           <div class="spec-slider-controls">
             <button type="button" class="spec-slider-btn spec-slider-btn--prev" aria-label="Poprzednie specjalizacje" onClick="{{ przewinSpecjalizacjeLewo }}">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
@@ -606,37 +478,33 @@
         <div class="spec-grid">
           <sc-for list="{{ specjalizacje }}" as="s" hint-placeholder-count="3">
             <a href="specjalisci.php?spec={{ s.id }}" class="spec-card">
-              <span class="spec-card__bg-icon" aria-hidden="true">
-                <svg width="140" height="140" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon-{{ s.ikona }}"></use></svg>
+              <svg class="spec-card__art" aria-hidden="true" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon-{{ s.ikona }}"></use></svg>
+              <span class="spec-card__icon" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon-{{ s.ikona }}"></use></svg>
               </span>
-              <div class="spec-card__header">
-                <span class="spec-card__icon" aria-hidden="true">
-                  <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon-{{ s.ikona }}"></use></svg>
-                </span>
-                <span class="spec-card__action" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </span>
-              </div>
               <div class="spec-card__body">
-                <span class="spec-card__title">{{ s.nazwa }}</span>
+                <span class="spec-card__title">{{ s.nazwa }}
+                  <span class="spec-card__action" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                  </span>
+                </span>
                 <span class="spec-card__desc">{{ s.opis }}</span>
               </div>
             </a>
           </sc-for>
           <a href="specjalisci.php" class="spec-card spec-card--more">
-            <span class="spec-card__bg-icon" aria-hidden="true">
-              <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Icon" name="chevron-right" size="130px" hint-size="130px,130px"></x-import>
+            <span class="spec-card__icon" aria-hidden="true">
+              <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="6" y="6" width="10" height="10" rx="2"/><rect x="22" y="6" width="10" height="10" rx="2"/>
+                <rect x="6" y="22" width="10" height="10" rx="2"/><rect x="22" y="22" width="10" height="10" rx="2"/>
+              </svg>
             </span>
-            <div class="spec-card__header">
-              <span class="spec-card__icon" aria-hidden="true">
-                <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Icon" name="chevron-right" size="28px" hint-size="28px,28px"></x-import>
-              </span>
-              <span class="spec-card__action" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-              </span>
-            </div>
             <div class="spec-card__body">
-              <span class="spec-card__title">Wszystkie specjalizacje</span>
+              <span class="spec-card__title">Wszystkie specjalizacje
+                <span class="spec-card__action" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </span>
+              </span>
               <span class="spec-card__desc">Kardiologia, USG i&nbsp;więcej</span>
             </div>
           </a>
@@ -645,13 +513,13 @@
     </section>
 
     <section aria-labelledby="dlaczego-h" style="background:var(--surface-subtle);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:96px var(--gutter);">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:64px; align-items:center;">
+      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap:64px; align-items:center;">
           <div class="visit-photo-wrap" style="position:relative;">
             <img src="uploads/doctor-patient.webp" alt="Lekarka Centrum Medycznego Kasprzaka rozmawia z pacjentem podczas konsultacji" class="visit-photo" style="display:block; width:100%; object-fit:cover; border-radius:28px; box-shadow:var(--shadow-md, 0 24px 44px rgba(14,26,60,.18));">
           </div>
           <div>
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" eyebrow="Jak wygląda wizyta" title="Cztery kroki, bez niespodzianek" lead="Od rezerwacji do wyniku — wszystko na miejscu, przy ul. Kasprzaka 31." hint-size="100%,160px"></x-import>
+            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Cztery kroki, bez niespodzianek" lead="Od rezerwacji do wyniku — wszystko na miejscu, przy ul. Kasprzaka 31." hint-size="100%,160px"></x-import>
             <div style="position:relative; margin-top:36px;">
               <div aria-hidden="true" style="position:absolute; left:16px; top:17px; bottom:17px; width:2px; background:var(--border-subtle);"></div>
               <ol style="position:relative; margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:30px;">
@@ -691,8 +559,8 @@
     </section>
 
     <section id="zespol" aria-labelledby="zespol-h" style="background:var(--white);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:96px var(--gutter);">
-        <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" eyebrow="Nasz zespół" title="Specjaliści" lead="Doświadczeni lekarze specjaliści i diagności. Rzetelna wiedza medyczna, precyzyjna diagnostyka i czas poświęcony każdemu pacjentowi." hint-size="100%,160px"></x-import>
+      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
+        <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Specjaliści" lead="Doświadczeni lekarze specjaliści i diagności. Rzetelna wiedza medyczna, precyzyjna diagnostyka i czas poświęcony każdemu pacjentowi." hint-size="100%,160px"></x-import>
         <div class="zespol-siatka">
           <sc-for list="{{ lekarzeTeaser }}" as="l" hint-placeholder-count="4">
             <article style="border-radius:var(--radius-card); overflow:hidden; background:var(--white); border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs);">
@@ -704,7 +572,7 @@
                 <p style="margin:2px 0 0; font-size:14.5px; color:var(--text-muted);">{{ l.podtytul }}</p>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle);">
                   <span style="font-size:14px; color:var(--text-muted);">Terminy online</span>
-                  <button type="button" onClick="{{ l.otworzKalendarzDlaNiego }}" style="background:var(--blue-100); color:var(--blue-700); font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:14px; padding:9px 16px; border-radius:var(--radius-pill); border:none; cursor:pointer; white-space:nowrap;" style-hover="background:var(--blue-200);">Umów</button>
+                  <button type="button" onClick="{{ l.otworzKalendarzDlaNiego }}" style="background:var(--blue-100); color:var(--blue-700); font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:14px; padding:9px 16px; border-radius:var(--radius-control); border:none; cursor:pointer; white-space:nowrap;" style-hover="background:var(--blue-200);">Umów</button>
                 </div>
               </div>
             </article>
@@ -717,9 +585,9 @@
     </section>
 
     <section id="opinie" aria-labelledby="opinie-h" style="background:var(--surface-subtle);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:96px var(--gutter);">
+      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
         <div class="opinie-head">
-          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" eyebrow="Opinie pacjentów" title="Co mówią nasi pacjenci" lead="Opinie naszych pacjentów są dla nas bardzo ważne — zależy nam, aby każdy czuł się bezpiecznie i pod dobrą opieką. Poniżej publikujemy autentyczne oceny z profilu placówki w serwisie ZnanyLekarz." hint-size="100%,160px"></x-import>
+          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Co mówią nasi pacjenci" lead="Opinie naszych pacjentów są dla nas bardzo ważne — zależy nam, aby każdy czuł się bezpiecznie i pod dobrą opieką. Poniżej publikujemy autentyczne oceny z profilu placówki w serwisie ZnanyLekarz." hint-size="100%,160px"></x-import>
           <!-- TODO: potwierdzić ocenę i dopisać liczbę opinii ZnanyLekarz. -->
           <div class="opinie-oceny">
             <a class="ocena-pigulka" href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka" target="_blank" rel="noopener noreferrer">
@@ -840,7 +708,7 @@
             <a id="zl-opinie-anchor"
                href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka"
                target="_blank" rel="noopener noreferrer nofollow"
-               style="display:inline-flex; align-items:center; gap:9px; min-height:46px; padding:12px 22px; border-radius:var(--radius-pill); background:var(--blue-600); color:var(--white); font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:15px; text-decoration:none; transition:var(--transition-control);" style-hover="background:var(--blue-700); color:var(--white); text-decoration:none;">
+               style="display:inline-flex; align-items:center; gap:9px; min-height:46px; padding:12px 22px; border-radius:var(--radius-control); background:var(--blue-600); color:var(--white); font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:15px; text-decoration:none; transition:var(--transition-control);" style-hover="background:var(--blue-700); color:var(--white); text-decoration:none;">
               Zobacz opinie pacjentów
               <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
             </a>
@@ -851,9 +719,9 @@
 
     <sc-if value="{{ saAktualnosci }}">
       <section id="aktualnosci" aria-labelledby="aktualnosci-h" style="background:var(--white);">
-        <div style="max-width:var(--container-max); margin:0 auto; padding:96px var(--gutter);">
+        <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
           <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; gap:20px; flex-wrap:wrap;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" eyebrow="Co u nas słychać" title="Aktualności" hint-size="100%,90px" style="margin-bottom:0; flex:1;"></x-import>
+            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Aktualności" hint-size="100%,90px" style="margin-bottom:0; flex:1;"></x-import>
             <sc-if value="{{ pokazKropki }}">
               <div style="display:flex; gap:10px; margin-bottom:12px;">
                 <sc-for list="{{ aktualnosciKropki }}" as="k" hint-placeholder-count="3">
@@ -901,18 +769,18 @@
     </sc-if>
 
     <section id="kontakt" aria-labelledby="info-h" style="background:var(--white);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:96px var(--gutter);">
-        <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" eyebrow="Zanim przyjdziesz" title="Praktyczne informacje" hint-size="100%,110px"></x-import>
+      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
+        <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Praktyczne informacje" hint-size="100%,110px"></x-import>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-top:40px;">
           <!-- TODO: potwierdzić adres. Tu jest 01-211, a readme design systemu podaje "lok. U7, 01-255". -->
           <div style="background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-card); box-shadow:var(--shadow-xs); padding:26px;">
             <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--blue-600); margin-bottom:12px;">Adres</div>
-            <p style="margin:0; font-size:var(--text-body); line-height:var(--leading-body); color:var(--navy-900);"><a href="https://www.google.com/maps/search/?api=1&amp;query=Centrum%20Medyczne%20Kasprzaka%2C%20Marcina%20Kasprzaka%2031%2C%20Warszawa" target="_blank" rel="noopener noreferrer" style="color:var(--navy-900); text-decoration:none;" style-hover="color:var(--blue-700); text-decoration:underline;">ul. Marcina Kasprzaka 31 lok. U7<br>01-211 Warszawa, Wola</a></p>
+            <p style="margin:0; font-size:var(--text-body-size); line-height:var(--leading-body); color:var(--navy-900);"><a href="https://www.google.com/maps/search/?api=1&amp;query=Centrum%20Medyczne%20Kasprzaka%2C%20Marcina%20Kasprzaka%2031%2C%20Warszawa" target="_blank" rel="noopener noreferrer" style="color:var(--navy-900); text-decoration:none;" style-hover="color:var(--blue-700); text-decoration:underline;">ul. Marcina Kasprzaka 31 lok. U7<br>01-211 Warszawa, Wola</a></p>
             <p style="margin:10px 0 0; font-size:var(--text-body-sm); line-height:var(--leading-body); color:var(--text-muted);">Wejście od strony ulicy, parter.</p>
           </div>
           <div style="background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-card); box-shadow:var(--shadow-xs); padding:26px;">
             <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--blue-600); margin-bottom:12px;">Godziny przyjęć</div>
-            <p style="margin:0 0 14px; font-size:var(--text-body); line-height:var(--leading-body); color:var(--navy-900);">pon.–pt. 8:00–20:00<br>sob. 8:00–14:00<br>niedz. nieczynne</p>
+            <p style="margin:0 0 14px; font-size:var(--text-body-size); line-height:var(--leading-body); color:var(--navy-900);"><?= CMK_GODZINY_PT ?><br><?= CMK_GODZINY_SOB ?><br>niedz. nieczynne</p>
             <span aria-live="polite" style="{{ statusStyl }}">
               <span aria-hidden="true" style="{{ statusKropka }}"></span>{{ statusOtwarcia }}
             </span>
@@ -927,8 +795,8 @@
           </div>
           <div style="background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-card); box-shadow:var(--shadow-xs); padding:26px;">
             <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--blue-600); margin-bottom:12px;">Rejestracja</div>
-            <p style="margin:0 0 6px; font-size:var(--text-body);"><a href="tel:+48727500085" style="text-decoration:none;">727 500 085</a></p>
-            <p style="margin:0; font-size:var(--text-body);"><a href="mailto:rejestracja@cmkasprzaka.pl" style="text-decoration:none; word-break:break-all;">rejestracja@cmkasprzaka.pl</a></p>
+            <p style="margin:0 0 6px; font-size:var(--text-body-size);"><a href="tel:+48727500085" style="text-decoration:none;">727 500 085</a></p>
+            <p style="margin:0; font-size:var(--text-body-size);"><a href="mailto:rejestracja@cmkasprzaka.pl" style="text-decoration:none; word-break:break-all;">rejestracja@cmkasprzaka.pl</a></p>
           </div>
         </div>
 
@@ -943,7 +811,7 @@
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
               </span>
               <p style="margin:0; font-family:var(--font-display); font-size:16.5px; font-weight:var(--weight-bold); color:var(--navy-900);">ul. Marcina Kasprzaka 31 lok. U7, Warszawa Wola</p>
-              <button type="button" onClick="{{ wlaczMape }}" style="display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:12px 22px; border-radius:var(--radius-pill); border:none; background:var(--blue-600); color:var(--white); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-semibold); cursor:pointer; transition:var(--transition-control);" style-hover="background:var(--blue-700);">Pokaż mapę Google</button>
+              <button type="button" onClick="{{ wlaczMape }}" style="display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:12px 22px; border-radius:var(--radius-control); border:none; background:var(--blue-600); color:var(--white); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-semibold); cursor:pointer; transition:var(--transition-control);" style-hover="background:var(--blue-700);">Pokaż mapę Google</button>
               <p style="margin:0; max-width:420px; font-size:var(--text-caption); line-height:1.5; color:var(--text-muted);">Załadowanie mapy nawiąże połączenie z serwerami Google. Trasę wyznaczysz też bez ładowania mapy — przyciskiem „Wyznacz trasę”.</p>
             </div>
           </sc-if>
@@ -952,7 +820,7 @@
     </section>
 
     <section aria-labelledby="cta-h" style="background:var(--surface-subtle);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:96px var(--gutter);">
+      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
         <div style="background:var(--gradient-hero); border-radius:28px; color:var(--white); padding:56px 48px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:28px;">
           <div style="max-width:600px;">
             <h2 id="cta-h" style="margin:0 0 12px; font-family:var(--font-display); font-size:var(--text-h2); font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:var(--leading-heading); color:var(--white);">Wolne terminy widoczne online</h2>
@@ -960,7 +828,7 @@
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarz }}" size="lg" icon="calendar-check" hint-size="auto,56px">Umów wizytę</x-import>
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" variant="onDark" size="lg" icon="phone" hint-size="auto,56px">Zadzwoń</x-import>
+            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" variant="onDark" size="lg" icon="phone" hint-size="auto,56px"><?= cmk_tel_etykieta('Zadzwoń') ?></x-import>
           </div>
         </div>
       </div>
@@ -968,45 +836,7 @@
 
   </main>
 
-  <footer style="background:var(--surface-inverse); color:rgba(255,255,255,.72);">
-    <div style="max-width:var(--container-max); margin:0 auto; padding:56px var(--gutter) 28px; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:40px;">
-      <div>
-        <img src="uploads/assets-1786096163757-0x49.webp" alt="" width="40" height="40" style="display:block; width:40px; height:40px; margin-bottom:16px;">
-        <p style="margin:0; font-size:14.5px; line-height:1.65;">Centrum Medyczne Kasprzaka Sp. z o.o.<br>ul. Marcina Kasprzaka 31 lok. U7, 01-211 Warszawa<br>NIP: 5272935293 · REGON: 387123910</p>
-        <p style="margin:12px 0 0; font-size:13px; line-height:1.65; color:rgba(255,255,255,.55);">Podmiot leczniczy wpisany do Rejestru Podmiotów Wykonujących Działalność Leczniczą prowadzonego przez Wojewodę Mazowieckiego.</p>
-      </div>
-      <nav aria-label="Stopka — serwis">
-        <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--white); margin-bottom:16px;">Serwis</div>
-        <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:14.5px;">
-          <li><a href="specjalisci.php" style="color:rgba(255,255,255,.72); text-decoration:none;">Specjaliści</a></li>
-          <li><a href="#specjalizacje" style="color:rgba(255,255,255,.72); text-decoration:none;">Zakres usług</a></li>
-          <li><a href="cennik.php" style="color:rgba(255,255,255,.72); text-decoration:none;">Cennik</a></li>
-          <li><a href="aktualnosci.php" style="color:rgba(255,255,255,.72); text-decoration:none;">Aktualności</a></li>
-          <li><a href="#kontakt" style="color:rgba(255,255,255,.72); text-decoration:none;">Kontakt</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="Stopka — dokumenty">
-        <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--white); margin-bottom:16px;">Dokumenty</div>
-        <ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; font-size:14.5px;">
-          <li><a href="#" style="color:rgba(255,255,255,.72); text-decoration:none;">Polityka prywatności</a></li>
-          <li><a href="#" style="color:rgba(255,255,255,.72); text-decoration:none;">Klauzula informacyjna RODO</a></li>
-          <li><a href="#" style="color:rgba(255,255,255,.72); text-decoration:none;">Ustawienia prywatności</a></li>
-        </ul>
-      </nav>
-      <div>
-        <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--white); margin-bottom:16px;">Rejestracja</div>
-        <p style="margin:0 0 8px; font-size:14.5px;"><a href="tel:+48727500085" style="color:var(--white); font-weight:var(--weight-semibold); text-decoration:none;">727 500 085</a></p>
-        <p style="margin:0 0 8px; font-size:14.5px;"><a href="mailto:rejestracja@cmkasprzaka.pl" style="color:rgba(255,255,255,.72); text-decoration:none; word-break:break-all;">rejestracja@cmkasprzaka.pl</a></p>
-        <p style="margin:0; font-size:14.5px;">pon.–pt. 8:00–20:00, sob. 8:00–14:00</p>
-      </div>
-    </div>
-    <div style="border-top:1px solid rgba(255,255,255,.12);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:18px var(--gutter) 96px; font-size:13.5px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
-        <span>© 2026 Centrum Medyczne Kasprzaka</span>
-        <a href="panel/" style="color:rgba(255,255,255,.5); text-decoration:none;">Panel</a>
-      </div>
-    </div>
-  </footer>
+<?php cmk_stopka('index'); ?>
 
   <sc-if value="{{ pokazPasek }}" hint-placeholder-val="{{ false }}">
     <sc-if value="{{ fabMenuOtwarte }}">
@@ -1016,7 +846,7 @@
       
       <sc-if value="{{ fabMenuOtwarte }}">
         <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-end; animation:kalCardIn .2s ease-out both;">
-          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" onClick="{{ closeFabMenu }}" variant="secondary" icon="phone" size="lg" style="box-shadow:var(--shadow-lg); min-width:180px; justify-content:center;" hint-size="auto,56px">Zadzwoń</x-import>
+          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" onClick="{{ closeFabMenu }}" variant="secondary" icon="phone" size="lg" style="box-shadow:var(--shadow-lg); min-width:180px; justify-content:center;" hint-size="auto,56px"><?= cmk_tel_etykieta('Zadzwoń') ?></x-import>
           <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarz }}" icon="calendar-check" size="lg" style="box-shadow:var(--shadow-lg); min-width:180px; justify-content:center;" hint-size="auto,56px">Umów wizytę</x-import>
         </div>
       </sc-if>
