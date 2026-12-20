@@ -18,6 +18,19 @@ const CMK_EMAIL        = 'rejestracja@cmkasprzaka.pl';
 const CMK_GODZINY_PT   = 'pon.–pt. 8:00–19:00';
 const CMK_GODZINY_SOB  = 'sob. 8:00–13:00';
 
+// Nowy adres tylko po zmianie zawartosci pliku. styles.css powtarzal importy tych samych arkuszy.
+function cmk_zasoby_ui(): void {
+    $dir = '_ds/cm-kasprzaka-design-system-10ef7737-e664-437d-a8ae-74af75e92b43/';
+    $url = static function (string $file) use ($dir): string {
+        $path = $dir . $file;
+        return $path . '?v=' . substr(hash_file('sha256', __DIR__ . '/../' . $path), 0, 12);
+    };
+    foreach (['fonts', 'colors', 'typography', 'spacing', 'radius', 'elevation', 'motion', 'base'] as $name) {
+        echo '<link rel="stylesheet" href="' . $url("tokens/$name.css") . '">' . PHP_EOL;
+    }
+    echo '<script src="' . $url('_ds_bundle.js') . '"></script>' . PHP_EOL;
+}
+
 // Na stronie glownej kotwice sa lokalne (#kontakt), na podstronach prowadza do index.php#kontakt.
 function cmk_link_glowna(string $strona, string $kotwica): string {
     return ($strona === 'index' ? '' : 'index.php') . '#' . $kotwica;
@@ -59,6 +72,7 @@ function cmk_uklad_css(): void { ?>
   .nav-phone { display:inline-flex; align-items:center; gap:8px; height:24px; padding:0 14px 0 20px; margin-left:4px; border-left:1px solid rgba(14,26,60,.12); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-semibold); letter-spacing:.01em; color:var(--navy-900); cursor:default; }
   .nav-phone svg { color:var(--teal-500); flex-shrink:0; }
   /* Przycisk "Umow wizyte" w naglowku - morski, jak na stronie glownej (wczesniej styl byl tylko w index.php) */
+  .cta-book-btn, .hero-phone-btn { border-radius:var(--radius-control, 8px) !important; }
   header .cta-book-btn, .hero-copy .cta-book-btn {
     background:var(--teal-500) !important;
     color:var(--white) !important;
