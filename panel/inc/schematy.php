@@ -18,6 +18,7 @@ $opcjeTytulow = [
     '' => '(brak)',
     'lek.' => 'lek.',
     'lek. med.' => 'lek. med.',
+    'mgr' => 'mgr',
     'dr' => 'dr',
     'dr n. med.' => 'dr n. med.',
     'dr hab. n. med.' => 'dr hab. n. med.',

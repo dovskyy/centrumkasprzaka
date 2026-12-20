@@ -225,6 +225,7 @@ const SPECJALIZACJE = window.TRESC.specjalizacje;
 // Skrypty wstawione przez innerHTML sie nie wykonuja (przegladarka to blokuje) - trzeba je
 // recznie odtworzyc, zeby wklejony 1:1 z ZnanyLekarz snippet faktycznie zadzialal.
 function cmkWstrzyknijWidget(kontener, html) {
+  document.getElementById('zl-widget-s')?.remove();
   kontener.innerHTML = html;
   kontener.querySelectorAll('script').forEach((stary) => {
     const nowy = document.createElement('script');
