@@ -55,7 +55,7 @@ $schematy = [
             'zdjecie' => ['etykieta' => 'Zdjęcie', 'typ' => 'zdjecie', 'grupa' => 'Media', 'kolumna' => 'boczna'],
             'plec' => ['etykieta' => 'Płeć', 'typ' => 'radio', 'opcje' => ['K' => 'Kobieta', 'M' => 'Mężczyzna'], 'grupa' => 'Media', 'kolumna' => 'boczna', 'pomoc' => 'Decyduje tylko o tym, który domyślny obrazek pokaże się, gdy lekarz nie ma zdjęcia.'],
             'naStronieGlownej' => ['etykieta' => 'Pokaż na stronie głównej', 'typ' => 'checkbox', 'grupa' => 'Widoczność', 'kolumna' => 'boczna'],
-            'widgetHtml' => ['etykieta' => 'Widget ZnanyLekarz (opcjonalnie)', 'typ' => 'textarea', 'grupa' => 'Widoczność', 'kolumna' => 'boczna', 'zwiniete' => true, 'pomoc' => 'Wklej tu CAŁY kod widgetu skopiowany z panelu ZnanyLekarz (link + skrypt), bez zmian. Jeśli puste, przycisk „Umów” otwiera ogólny kalendarz placówki.'],
+            'profilZl' => ['etykieta' => 'Link do profilu lekarza', 'typ' => 'text', 'grupa' => 'Rezerwacja wizyt · ZnanyLekarz', 'kolumna' => 'boczna', 'pomoc' => 'Wklej link ze ZnanyLekarz i sprawdź profil. Po zmianie adresów sprawdź go ponownie.'],
         ],
     ],
     'specjalizacje' => [

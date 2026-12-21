@@ -36,6 +36,7 @@
   document.documentElement.classList.add('intro-active');
 })();
 </script>
+<style><?php readfile(__DIR__ . '/inc/terminy.css'); ?></style>
 </head>
 <body>
 <div id="intro-reveal" aria-hidden="true">
@@ -913,18 +914,7 @@ const AKTUALNOSCI = window.TRESC.aktualnosci;
 const AK_TYP_TONE = { promocja: 'brand', wydarzenie: 'teal', aktualnosc: 'neutral' };
 const AK_TYP_IKONA = { promocja: 'percent', wydarzenie: 'calendar-days', aktualnosc: 'newspaper' };
 
-// Skrypty wstawione przez innerHTML sie nie wykonuja (przegladarka to blokuje) - trzeba je
-// recznie odtworzyc, zeby wklejony 1:1 z ZnanyLekarz snippet faktycznie zadzialal.
-function cmkWstrzyknijWidget(kontener, html) {
-  document.getElementById('zl-widget-s')?.remove();
-  kontener.innerHTML = html;
-  kontener.querySelectorAll('script').forEach((stary) => {
-    const nowy = document.createElement('script');
-    for (const atrybut of stary.attributes) nowy.setAttribute(atrybut.name, atrybut.value);
-    nowy.textContent = stary.textContent;
-    stary.replaceWith(nowy);
-  });
-}
+<?php readfile(__DIR__ . '/inc/terminy.js'); ?>
 
 class Component extends DCLogic {
   // "teraz" nie jest nigdzie czytane — służy wyłącznie za wyzwalacz przerysowania co minutę,
@@ -1023,15 +1013,13 @@ class Component extends DCLogic {
     this.closeMenu();
     this.otworzKalendarz(e);
   };
-  // Osobny, calkowicie niezalezny modal na widget lekarza wklejony 1:1 z panelu -
-  // zero wspoldzielonych id/atrybutow z modalem ogolnego kalendarza powyzej.
   otworzWidgetLekarza = (e, lekarz) => {
     if (e && e.preventDefault) e.preventDefault();
     document.body.style.overflow = 'hidden';
-    this.setState({ widgetLekarzaOtwarty: true, wybranyWidgetHtml: lekarz.widgetHtml, fabMenuOtwarte: false });
+    this.setState({ widgetLekarzaOtwarty: true, fabMenuOtwarte: false });
     setTimeout(() => {
       const kontener = document.getElementById('zl-lekarz-widget-slot');
-      if (kontener) cmkWstrzyknijWidget(kontener, lekarz.widgetHtml);
+      if (kontener) cmkPokazTerminy(kontener, lekarz);
     }, 0);
   };
   zamknijWidgetLekarza = () => {
@@ -1088,14 +1076,12 @@ class Component extends DCLogic {
       specjalizacje: SPECJALIZACJE.filter((s) => s.naStronieGlownej),
       przewinSpecjalizacjeLewo: this.przewinSpecjalizacjeLewo,
       przewinSpecjalizacjePrawo: this.przewinSpecjalizacjePrawo,
-      // Lekarz z wklejonym widgetem dostaje przycisk otwierajacy jego wlasny modal,
-      // reszta dziala jak dotychczas - wspolny kalendarz placowki.
       // Limit widocznych kart robi CSS (.zespol-siatka), nie JS - na desktopie siatka
       // pokazuje do 4 kart w jednym rzedzie, na mobile ukrywa 4. karte (zostaja 3),
       // zeby zaden rozmiar ekranu nie "dokladal" samotnego, niepelnego wiersza.
       lekarzeTeaser: LEKARZE.filter((l) => l.naStronieGlownej).map((l) => ({
         ...l,
-        otworzKalendarzDlaNiego: l.widgetHtml ? (e) => this.otworzWidgetLekarza(e, l) : this.otworzKalendarz
+        otworzKalendarzDlaNiego: (l.kalendarzZl || l.terminyCmk) ? (e) => this.otworzWidgetLekarza(e, l) : this.otworzKalendarz
       })),
       // AKTUALNOSCI przychodzi z PHP juz znormalizowane i posortowane (patrz inc/aktualnosci.php).
       // Karuzela: max 3 najnowsze, jeden aktywny slajd na raz (fade w miejsce poprzedniego -

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/widget-zl.php';
 require_once __DIR__ . '/aktualnosci.php';
 
 define('CMK_BAZOWY_URL', 'https://cmkasprzaka.pl');
@@ -35,5 +36,11 @@ function cmk_uzupelnij_zdjecie_lekarza($lekarz) {
             ? 'uploads/doctor-placeholder-male.png'
             : 'uploads/doctor-placeholder-female.png';
     }
+    $zl = cmk_konfiguracja_zl($lekarz);
+    $lekarz['kalendarzZl'] = $zl['widget'] ?? null;
+    $lekarz['terminyCmk'] = !empty($zl['adres']);
+    $lekarz['uslugiZl'] = $zl['uslugi'] ?? [];
+    unset($lekarz['autoZl'], $lekarz['profilZl']);
+    unset($lekarz['widgetCmk'], $lekarz['widgetHtml']);
     return $lekarz;
 }

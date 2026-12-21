@@ -36,6 +36,7 @@
   document.documentElement.classList.add('intro-active');
 })();
 </script>
+<style><?php readfile(__DIR__ . '/inc/terminy.css'); ?></style>
 </head>
 <body>
 <div id="intro-reveal" aria-hidden="true">
@@ -222,18 +223,7 @@
 const LEKARZE = window.TRESC.lekarze;
 const SPECJALIZACJE = window.TRESC.specjalizacje;
 
-// Skrypty wstawione przez innerHTML sie nie wykonuja (przegladarka to blokuje) - trzeba je
-// recznie odtworzyc, zeby wklejony 1:1 z ZnanyLekarz snippet faktycznie zadzialal.
-function cmkWstrzyknijWidget(kontener, html) {
-  document.getElementById('zl-widget-s')?.remove();
-  kontener.innerHTML = html;
-  kontener.querySelectorAll('script').forEach((stary) => {
-    const nowy = document.createElement('script');
-    for (const atrybut of stary.attributes) nowy.setAttribute(atrybut.name, atrybut.value);
-    nowy.textContent = stary.textContent;
-    stary.replaceWith(nowy);
-  });
-}
+<?php readfile(__DIR__ . '/inc/terminy.js'); ?>
 
 class Component extends DCLogic {
   state = { filtr: 'Wszyscy', menuOtwarte: false, kalendarzOtwarty: false, widgetLekarzaOtwarty: false };
@@ -263,15 +253,13 @@ class Component extends DCLogic {
     document.body.style.overflow = '';
     this.setState({ kalendarzOtwarty: false });
   };
-  // Osobny, calkowicie niezalezny modal na widget lekarza wklejony 1:1 z panelu -
-  // zero wspoldzielonych id/atrybutow z modalem ogolnego kalendarza powyzej.
   otworzWidgetLekarza = (e, lekarz) => {
     if (e && e.preventDefault) e.preventDefault();
     document.body.style.overflow = 'hidden';
     this.setState({ widgetLekarzaOtwarty: true });
     setTimeout(() => {
       const kontener = document.getElementById('zl-lekarz-widget-slot');
-      if (kontener) cmkWstrzyknijWidget(kontener, lekarz.widgetHtml);
+      if (kontener) cmkPokazTerminy(kontener, lekarz);
     }, 0);
   };
   zamknijWidgetLekarza = () => {
@@ -313,7 +301,7 @@ class Component extends DCLogic {
       .filter(l => aktywny === 'Wszyscy' || (l.specjalizacje || []).includes(aktywny))
       .map(l => ({
         ...l,
-        otworzKalendarzDlaNiego: l.widgetHtml ? (e) => this.otworzWidgetLekarza(e, l) : this.otworzKalendarz
+        otworzKalendarzDlaNiego: (l.kalendarzZl || l.terminyCmk) ? (e) => this.otworzWidgetLekarza(e, l) : this.otworzKalendarz
       }));
 
     // Lista specjalizacji jest długa (20+ pozycji) — zamiast ściany przycisków-filtrów

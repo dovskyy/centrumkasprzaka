@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/widget-zl.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/upload.php';
 require_once __DIR__ . '/inc/dane.php';
@@ -147,6 +148,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['C
             $rekord[$klucz] = $wartosc;
         }
 
+        if ($kolekcja === 'lekarze') {
+            $url = $rekord['profilZl'];
+            $token = (string) ($_POST['tokenZl'] ?? '');
+            $sprawdzenie = $_SESSION['zl'][$token] ?? null;
+            if ($url === '') {
+                if (isset($rekord['autoZl'])) {
+                    unset($rekord['autoZl']);
+                    $rekord['bezMapyZl'] = true;
+                }
+            } elseif ($sprawdzenie && $sprawdzenie['url'] === $url) {
+                $rekord['autoZl'] = $sprawdzenie['wynik'];
+            } elseif ($url !== ($dane[$poz]['profilZl'] ?? '') || !isset($rekord['autoZl']) || $token !== '') {
+                unset($rekord['autoZl']);
+                $bledy['profilZl'] = 'Kliknij „Sprawdź profil” przed zapisaniem zmian.';
+            }
+        }
         if (in_array($kolekcja, ['specjalizacje', 'aktualnosci'], true) && empty($rekord['id'])) {
             $rekord['id'] = cmk_unikalny_slug($rekord['nazwa'] ?? $rekord['tytul'] ?? '', $dane);
         }
@@ -328,7 +345,10 @@ if ($kolekcja !== 'cennik'):
               <?php foreach ($grupyBoczna as $nazwaGrupy => $polaGrupy): ?>
                 <div class="karta">
                   <h2><?= htmlspecialchars($nazwaGrupy) ?></h2>
-                  <?php foreach ($polaGrupy as $klucz => $def) cmk_pole($klucz, $def, $rekord, $bledy); ?>
+                  <?php foreach ($polaGrupy as $klucz => $def) {
+                    cmk_pole($klucz, $def, $rekord, $bledy);
+                    if ($klucz === 'profilZl') require __DIR__ . '/inc/rezerwacja.php';
+                  } ?>
                 </div>
               <?php endforeach; ?>
             </div>
