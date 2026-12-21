@@ -217,11 +217,78 @@
     .spec-card:is(:hover,:focus-visible) .spec-card__action { transform:translateX(3px); }
   }
 
-  .visit-photo-wrap { min-height:420px; }
-  .visit-photo { height:480px; }
-  @media (max-width:760px) {
-    .visit-photo-wrap { min-height:0; }
-    .visit-photo { height:280px; }
+  .visit-section {
+    background:var(--surface-subtle);
+  }
+  .visit-layout {
+    position:relative;
+    max-width:var(--container-max);
+    margin-inline:auto;
+    padding:var(--section-y) var(--gutter);
+    display:grid;
+    grid-template-columns:minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:"heading photo" "topics photo";
+    gap:24px;
+  }
+  .visit-heading {
+    grid-area:heading;
+    z-index:1;
+  }
+  .visit-heading h2 {
+    margin:0;
+  }
+  .visit-heading p {
+    margin:8px 0 0;
+    color:var(--text-muted);
+  }
+  .visit-photo {
+    grid-area:photo;
+    position:absolute;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:55% 44%;
+    border-radius:var(--radius-sm);
+    mask-image:linear-gradient(to right, transparent, #000 30%);
+  }
+  .visit-topics {
+    grid-area:topics;
+    z-index:1;
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  .visit-topics li {
+    padding:14px 0;
+    border-top:1px solid var(--border-subtle);
+  }
+  .visit-topics li:last-child {
+    padding-bottom:0;
+  }
+  .visit-topics h3 {
+    margin:0;
+    color:var(--navy-900);
+    font-size:17px;
+    line-height:1.35;
+  }
+  .visit-topics p {
+    margin:4px 0 0;
+    color:var(--text-muted);
+    font-size:16px;
+    line-height:1.45;
+  }
+  @media (max-width:800px) {
+    .visit-layout {
+      grid-template-columns:minmax(0, 1fr);
+      grid-template-areas:"heading" "photo" "topics";
+    }
+    .visit-photo {
+      position:static;
+      height:auto;
+      mask-image:none;
+    }
   }
 
   .hero-phone-btn {
@@ -566,49 +633,27 @@
       </div>
     </section>
 
-    <section aria-labelledby="dlaczego-h" style="background:var(--surface-subtle);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap:64px; align-items:center;">
-          <div class="visit-photo-wrap" style="position:relative;">
-            <img src="uploads/doctor-patient.webp" alt="Lekarka Centrum Medycznego Kasprzaka rozmawia z pacjentem podczas konsultacji" class="visit-photo" style="display:block; width:100%; object-fit:cover; border-radius:28px; box-shadow:var(--shadow-md, 0 24px 44px rgba(14,26,60,.18));">
-          </div>
-          <div>
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Cztery kroki, bez niespodzianek" lead="Od rezerwacji do wyniku — wszystko na miejscu, przy ul. Kasprzaka 31." hint-size="100%,160px"></x-import>
-            <div style="position:relative; margin-top:36px;">
-              <div aria-hidden="true" style="position:absolute; left:16px; top:17px; bottom:17px; width:2px; background:var(--border-subtle);"></div>
-              <ol style="position:relative; margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:30px;">
-                <li style="position:relative; display:flex; gap:16px;">
-                  <span style="position:relative; z-index:1; width:34px; height:34px; flex:0 0 auto; border-radius:var(--radius-pill); display:grid; place-items:center; background:var(--blue-600); color:var(--white); font-family:var(--font-display); font-weight:var(--weight-extrabold); font-size:14px; box-shadow:0 0 0 6px var(--surface-subtle);">1</span>
-                  <span>
-                    <span style="display:block; font-family:var(--font-display); font-size:16.5px; font-weight:var(--weight-bold); color:var(--navy-900);">Wybierasz dogodny termin</span>
-                    <span style="display:block; margin-top:4px; font-size:15px; line-height:1.6; color:var(--text-muted);">Wizytę rezerwujesz online lub telefonicznie w kilka chwil — bez kolejek i bez skierowania.</span>
-                  </span>
-                </li>
-                <li style="position:relative; display:flex; gap:16px;">
-                  <span style="position:relative; z-index:1; width:34px; height:34px; flex:0 0 auto; border-radius:var(--radius-pill); display:grid; place-items:center; background:var(--white); color:var(--blue-600); border:2px solid var(--blue-200); font-family:var(--font-display); font-weight:var(--weight-extrabold); font-size:14px; box-shadow:0 0 0 6px var(--surface-subtle);">2</span>
-                  <span>
-                    <span style="display:block; font-family:var(--font-display); font-size:16.5px; font-weight:var(--weight-bold); color:var(--navy-900);">Przychodzisz na wizytę</span>
-                    <span style="display:block; margin-top:4px; font-size:15px; line-height:1.6; color:var(--text-muted);">Spokojna atmosfera, punktualne przyjęcie o umówionej godzinie i brak kolejek.</span>
-                  </span>
-                </li>
-                <li style="position:relative; display:flex; gap:16px;">
-                  <span style="position:relative; z-index:1; width:34px; height:34px; flex:0 0 auto; border-radius:var(--radius-pill); display:grid; place-items:center; background:var(--white); color:var(--blue-600); border:2px solid var(--blue-200); font-family:var(--font-display); font-weight:var(--weight-extrabold); font-size:14px; box-shadow:0 0 0 6px var(--surface-subtle);">3</span>
-                  <span>
-                    <span style="display:block; font-family:var(--font-display); font-size:16.5px; font-weight:var(--weight-bold); color:var(--navy-900);">Konsultacja i badanie na miejscu</span>
-                    <span style="display:block; margin-top:4px; font-size:15px; line-height:1.6; color:var(--text-muted);">Lekarz poświęci Ci tyle czasu, ile potrzebujesz. Badania USG wykonujemy w trakcie tej samej wizyty.</span>
-                  </span>
-                </li>
-                <li style="position:relative; display:flex; gap:16px;">
-                  <span style="position:relative; z-index:1; width:34px; height:34px; flex:0 0 auto; border-radius:var(--radius-pill); display:grid; place-items:center; background:var(--white); color:var(--blue-600); border:2px solid var(--blue-200); font-family:var(--font-display); font-weight:var(--weight-extrabold); font-size:14px; box-shadow:0 0 0 6px var(--surface-subtle);">4</span>
-                  <span>
-                    <span style="display:block; font-family:var(--font-display); font-size:16.5px; font-weight:var(--weight-bold); color:var(--navy-900);">Szybkie wyniki i omówienie zaleceń</span>
-                    <span style="display:block; margin-top:4px; font-size:15px; line-height:1.6; color:var(--text-muted);">Opis USG otrzymujesz od razu, a lekarz szczegółowo wyjaśnia dalsze kroki i odpowiada na pytania.</span>
-                  </span>
-                </li>
-              </ol>
-            </div>
-          </div>
-        </div>
+    <section class="visit-section" aria-labelledby="dlaczego-h">
+      <div class="visit-layout">
+        <header class="visit-heading">
+          <h2 id="dlaczego-h">Jak wygląda wizyta?</h2>
+          <p>Wizyty odbywają się przy ul. Kasprzaka 31 w Warszawie.</p>
+        </header>
+        <img src="uploads/doctor-patient.webp" alt="Lekarka Centrum Medycznego Kasprzaka rozmawia z pacjentem podczas konsultacji" class="visit-photo" width="2528" height="1686" loading="lazy">
+        <ul class="visit-topics" role="list">
+          <li>
+            <h3>Umówienie wizyty</h3>
+            <p>Wybierz dogodny termin online lub skontaktuj się z rejestracją telefonicznie.</p>
+          </li>
+          <li>
+            <h3>Spotkanie ze specjalistą</h3>
+            <p>W trakcie wizyty omówisz, co Cię sprowadza, i zadasz pytania.</p>
+          </li>
+          <li>
+            <h3>Po wizycie</h3>
+            <p>Jeśli potrzebujesz dalszych badań lub opieki, specjalista omówi z Tobą dostępne możliwości.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
