@@ -983,7 +983,7 @@
 <script type="text/x-dc" data-dc-script>
 // Godziny przyjęć — jedyne źródło prawdy dla statusu "Otwarte teraz".
 // Klucz to dzień tygodnia wg Date#getDay (0 = niedziela), wartość [godzina otwarcia, godzina zamknięcia].
-const GODZINY = { 1: [8, 20], 2: [8, 20], 3: [8, 20], 4: [8, 20], 5: [8, 20], 6: [8, 14], 0: null };
+const GODZINY = { 1: [8, 19], 2: [8, 19], 3: [8, 19], 4: [8, 19], 5: [8, 19], 6: [8, 13], 0: null };
 // Z przyimkiem w tablicy, bo wtorek wymaga "we", a nie "w".
 const DNI_KIEDY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
 
