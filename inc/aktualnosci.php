@@ -10,6 +10,25 @@ define('CMK_TYPY_AKTUALNOSCI', [
     'wydarzenie' => 'Wydarzenie',
 ]);
 
+const CMK_GRAFIKI_WPISOW = [
+    'rabat' => 'Rabat',
+    'serce' => 'Serce',
+    'badania' => 'Badania',
+    'usg' => 'USG',
+    'profilaktyka' => 'Profilaktyka',
+    'pakiet' => 'Pakiet',
+    'kalendarz' => 'Kalendarz',
+    'kolano' => 'Ból kolana',
+];
+
+function cmk_grafika_wpisu($id): ?string {
+    return is_string($id) && isset(CMK_GRAFIKI_WPISOW[$id]) ? $id : null;
+}
+
+function cmk_sciezka_grafiki_wpisu(string $id): string {
+    return 'assets/promocje/' . $id . '.webp';
+}
+
 function cmk_normalizuj_aktualnosci($lista) {
     if (!is_array($lista)) return [];
     date_default_timezone_set('Europe/Warsaw');
@@ -38,7 +57,10 @@ function cmk_normalizuj_aktualnosci($lista) {
         if (!array_key_exists($typ, CMK_TYPY_AKTUALNOSCI)) $typ = 'aktualnosc';
         $r['typ'] = $typ;
         $r['typEtykieta'] = CMK_TYPY_AKTUALNOSCI[$typ];
-        $r['okladka'] = $r['zdjecia'][0] ?? ($typ === 'promocja' ? 'assets/promocja.webp' : null);
+        $grafika = cmk_grafika_wpisu($rekord['grafika'] ?? $rekord['grafikaPromocji'] ?? null);
+        $grafika ??= $typ === 'promocja' ? 'rabat' : null;
+        $r['grafikaOkladki'] = !$r['zdjecia'] && $grafika !== null;
+        $r['okladka'] = $r['zdjecia'][0] ?? ($r['grafikaOkladki'] ? cmk_sciezka_grafiki_wpisu($grafika) : null);
 
         $data = (string) ($rekord['data'] ?? '');
         $r['data'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $data) ? $data : '';
@@ -89,7 +111,7 @@ function cmk_normalizuj_aktualnosci($lista) {
 // tekstu, potem podmiana znacznikow na tagi - wynik z definicji nie moze zawierac HTML-a
 // wpisanego przez uzytkownika (nawet gdyby wpisal <script> recznie, trafi jako tekst).
 // Zbior regul (utrzymywac zsynchronizowany z podgladem JS w panel/assets/panel.js):
-//   ## / ### tekst        -> <h3>
+//   ## / ### tekst        -> <h2>
 //   - tekst / * tekst      -> <li> w <ul>
 //   **tekst**              -> <strong>, *tekst* -> <em>
 //   [napis](url)           -> <a>, whitelist schematow https?://|mailto:|tel:
@@ -115,7 +137,7 @@ function cmk_tresc_html($tresc) {
         if (preg_match('/^#{2,3}\s+(.*)$/', $linia, $m)) {
             $domknijAkapit();
             if ($wLiscie) { $html .= '</ul>'; $wLiscie = false; }
-            $html .= '<h3>' . $m[1] . '</h3>';
+            $html .= '<h2>' . $m[1] . '</h2>';
         } elseif (preg_match('/^[-*]\s+(.*)$/', $linia, $m)) {
             $domknijAkapit();
             if (!$wLiscie) { $html .= '<ul>'; $wLiscie = true; }

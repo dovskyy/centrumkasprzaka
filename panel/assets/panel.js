@@ -238,10 +238,6 @@
   });
 
   /* ---------- Markdown: toolbar wstawiajacy znaczniki + podglad ---------- */
-  var REGULY_MD = [
-    [/^### (.*)$/gm, '<h3>$1</h3>'],
-    [/^## (.*)$/gm, '<h3>$1</h3>'],
-  ];
   function cmkPodgladMarkdown(tekst) {
     var esc = tekst.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     var linie = esc.split('\n');
@@ -257,7 +253,7 @@
       if (naglowek) {
         domknijAkapit();
         if (wListe) { html += '</ul>'; wListe = false; }
-        html += '<h3>' + naglowek[1] + '</h3>';
+        html += '<h2>' + naglowek[1] + '</h2>';
       } else if (pozycjaListy) {
         domknijAkapit();
         if (!wListe) { html += '<ul>'; wListe = true; }

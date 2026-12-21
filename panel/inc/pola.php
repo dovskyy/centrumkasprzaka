@@ -9,6 +9,10 @@ function cmk_pole($klucz, array $def, array $rekord, array $bledy) {
         cmk_pole_checkbox($klucz, $def, $rekord);
         return;
     }
+    if ($typ === 'grafika-wpisu') {
+        cmk_pole_grafika_wpisu($klucz, $def, $rekord);
+        return;
+    }
 
     $idOpisu = $klucz . '-pomoc';
     $idBledu = $klucz . '-blad';
@@ -165,6 +169,31 @@ function cmk_pole_ikona_picker($klucz, $def, $rekord) {
             . '<img src="../assets/specialties/' . htmlspecialchars($ikonaId) . '.svg" alt="" width="28" height="28" loading="lazy"></button>';
     }
     echo '</div>';
+}
+
+function cmk_pole_grafika_wpisu($klucz, $def, $rekord) {
+    $wybrana = cmk_grafika_wpisu($rekord[$klucz] ?? $rekord['grafikaPromocji'] ?? null);
+    $nazwa = htmlspecialchars($klucz);
+    ?>
+    <fieldset class="pole grafiki-wpisu" aria-describedby="<?= $nazwa ?>-pomoc">
+      <legend><?= htmlspecialchars($def['etykieta']) ?></legend>
+      <p class="pole-pomoc" id="<?= $nazwa ?>-pomoc"><?= htmlspecialchars($def['pomoc']) ?></p>
+      <label class="radio-opcja">
+        <input type="radio" name="<?= $nazwa ?>" value="" <?= $wybrana === null ? 'checked' : '' ?>> Ustawienie domyślne
+      </label>
+      <div class="grafiki-wpisu-siatka">
+        <?php foreach (CMK_GRAFIKI_WPISOW as $id => $etykieta): ?>
+          <label class="grafiki-wpisu-opcja">
+            <input type="radio" name="<?= $nazwa ?>" value="<?= htmlspecialchars($id) ?>" class="sr-only" <?= $id === $wybrana ? 'checked' : '' ?>>
+            <span>
+              <img src="../<?= htmlspecialchars(cmk_sciezka_grafiki_wpisu($id)) ?>" width="52" height="52" alt="">
+              <?= htmlspecialchars($etykieta) ?>
+            </span>
+          </label>
+        <?php endforeach; ?>
+      </div>
+    </fieldset>
+    <?php
 }
 
 function cmk_pole_zdjecie($klucz, $def, $rekord) {

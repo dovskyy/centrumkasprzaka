@@ -102,6 +102,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['C
                 $rekord[$klucz] = in_array($wartosc, $klucze, true) ? $wartosc : ($klucze[0] ?? '');
                 continue;
             }
+            if ($def['typ'] === 'grafika-wpisu') {
+                $rekord[$klucz] = cmk_grafika_wpisu($_POST[$klucz] ?? $rekord[$klucz] ?? $rekord['grafikaPromocji'] ?? null) ?? '';
+                unset($rekord['grafikaPromocji']);
+                continue;
+            }
             if ($def['typ'] === 'data') {
                 $wartosc = trim((string) ($_POST[$klucz] ?? ''));
                 if ($wartosc !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $wartosc)) {

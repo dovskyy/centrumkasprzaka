@@ -537,7 +537,7 @@
   .ak-wrap { max-width:var(--container-max); margin:auto; padding:var(--section-y-tight) var(--gutter); }
   .ak-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
   .ak-head h2 { margin:0; letter-spacing:var(--tracking-display); }
-  .ak-list { display:grid; grid-template-columns:1.9fr 1fr; column-gap:clamp(24px,3vw,48px); }
+  .ak-list { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); column-gap:clamp(24px,3vw,48px); }
   .ak-card { display:flex; align-items:center; gap:18px; min-width:0; color:var(--blue-600); }
   .ak-card:hover { text-decoration:none; }
   .ak-copy { flex:1; min-width:0; }
@@ -559,13 +559,18 @@
   .ak-lead:only-child { grid-column:1/-1; }
   .ak-lead h3 { font-size:clamp(28px,2.65vw,38px); line-height:1.12; margin:18px 0 30px; }
   .ak-cta { display:inline-flex; align-items:center; gap:8px; font-size:16px; }
-  .ak-img { width:48%; align-self:stretch; height:auto; min-height:0; object-fit:cover; contain:size; }
-  .ak-date { width:40%; display:grid; justify-items:center; font:700 24px/1.2 var(--font-display); }
+  .ak-img { width:48%; align-self:stretch; height:auto; min-height:0; object-fit:cover; contain:size; border-radius:var(--radius-photo); }
+  .ak-img--grafika { object-fit:contain; }
+  .ak-side .ak-img { order:-1; flex:none; align-self:center; width:52px; height:52px; border-radius:var(--radius-sm); }
+  .ak-date { width:40%; display:grid; justify-items:center; font:var(--weight-bold) 24px/1.2 var(--font-display); }
   .ak-date b { font-size:clamp(96px,10vw,148px); line-height:1; letter-spacing:-.07em; padding-right:.07em; }
-  .ak-poster { background:#043fbb; color:white; padding-left:clamp(20px,2.3vw,34px); gap:8px; }
+  .ak-poster {
+    background:var(--gradient-hero); color:var(--white); border-radius:var(--radius-photo);
+    padding-left:clamp(20px,2.3vw,34px); gap:8px;
+  }
   .ak-poster .ak-copy { padding:24px 0; }
-  .ak-poster h3, .ak-poster:hover { color:white; }
-  .ak-poster .ak-img { order:1; width:42%; object-fit:contain; padding:clamp(10px,1.4vw,20px); }
+  .ak-poster h3, .ak-poster:hover { color:var(--white); }
+  .ak-poster .ak-img { width:42%; object-fit:contain; padding:clamp(10px,1.4vw,20px); }
   .ak-poster:is(:hover,:focus-visible) .ak-cta { text-decoration:underline; text-underline-offset:5px; }
   @media (prefers-reduced-motion:no-preference) {
     .ak-arrow { transition:transform .2s ease; }
@@ -573,7 +578,7 @@
   }
   @media (max-width:900px) {
     .ak-list { grid-template-columns:1fr; }
-    .ak-lead { min-height:200px; margin-bottom:10px; }
+    .ak-lead { grid-row:auto; min-height:200px; margin-bottom:10px; }
     .ak-side { grid-column:1; padding:14px 0; }
     .ak-head { margin-bottom:14px; }
     .ak-meta, .ak-all { font-size:13px; }
@@ -590,8 +595,9 @@
     .ak-cta { font-size:14px; }
     .ak-poster { padding-left:14px; gap:4px; }
     .ak-poster .ak-copy { padding:16px 0; }
+    .ak-poster .ak-img { width:37%; padding:6px; }
     .ak-date { font-size:16px; }
-    .ak-date b { font-size:70px; }
+    .ak-date b { font-size:clamp(44px,12vw,70px); }
   }
 
 </style>
@@ -822,12 +828,6 @@
           <div class="ak-list">
             <sc-for list="{{ aktualnosciTeaser }}" as="a" hint-placeholder-count="3">
               <a href="{{ a.href }}" class="ak-card {{ a.klasa }}">
-                <sc-if value="{{ a.obraz }}">
-                  <img class="ak-img" src="{{ a.obraz }}" alt="" loading="lazy">
-                </sc-if>
-                <sc-if value="{{ a.dzien }}">
-                  <div class="ak-date"><b>{{ a.dzien }}</b>{{ a.miesiac }}</div>
-                </sc-if>
                 <div class="ak-copy">
                   <div class="ak-meta">{{ a.typEtykieta }}<sc-if value="{{ a.termin }}"><span class="ak-term">{{ a.termin }}</span></sc-if></div>
                   <h3>{{ a.tytul }}</h3>
@@ -837,6 +837,12 @@
                     </span>
                   </sc-if>
                 </div>
+                <sc-if value="{{ a.obraz }}">
+                  <img class="ak-img {{ a.klasaObrazu }}" src="{{ a.obraz }}" alt="" loading="lazy">
+                </sc-if>
+                <sc-if value="{{ a.dzien }}">
+                  <div class="ak-date"><b>{{ a.dzien }}</b>{{ a.miesiac }}</div>
+                </sc-if>
                 <sc-if value="{{ !a.glowny }}">
                   <svg class="ak-arrow" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M5 5h14v14"/></svg>
                 </sc-if>
@@ -1002,14 +1008,16 @@ const LEKARZE = window.TRESC.lekarze;
 const AKTUALNOSCI = window.TRESC.aktualnosci.slice(0, 3).map((a, i) => {
   const promocja = a.typ === 'promocja';
   const termin = promocja && a.dataDoOpis ? 'do ' + a.dataDoOpis : a.terminOpis;
-  if (i > 0) return { ...a, glowny: false, klasa: 'ak-side', termin };
+  const obraz = a.okladka;
+  const klasaObrazu = a.grafikaOkladki ? 'ak-img--grafika' : '';
+  if (i > 0) return { ...a, glowny: false, klasa: 'ak-side', termin, obraz, klasaObrazu };
 
-  const [dzien, miesiac, rok] = a.dataWydarzeniaOpis.split(' ');
+  const [dzien, miesiac, rok] = obraz ? [] : a.dataWydarzeniaOpis.split(' ');
   return {
     ...a,
     glowny: true,
     klasa: promocja ? 'ak-lead ak-poster' : 'ak-lead',
-    obraz: dzien ? null : a.okladka,
+    obraz, klasaObrazu,
     dzien, miesiac,
     termin: dzien ? rok : termin,
     link: promocja ? 'Sprawdź ofertę' : 'Czytaj więcej'

@@ -51,6 +51,7 @@ if ($wpisPhp !== null) {
 <script src="./support.js"></script>
 <?php cmk_nawigacja_js(); ?>
 <?php cmk_czcionki(); ?>
+<?php if (!$wpisPhp): ?>
 <style>
   :root{--font-logo:"Oswald","Segoe UI",system-ui,sans-serif;}
   #intro-reveal{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(120deg,#0e1a3c 0%,#16265c 48%,#1d4ed8 100%);animation:introOverlayOut var(--intro-duration,2s) ease forwards;}
@@ -76,8 +77,10 @@ if ($wpisPhp !== null) {
   document.documentElement.classList.add('intro-active');
 })();
 </script>
+<?php endif; ?>
 </head>
 <body>
+<?php if (!$wpisPhp): ?>
 <div id="intro-reveal" aria-hidden="true">
   <div class="intro-reveal__mark">
     <div class="intro-reveal__ring"></div>
@@ -97,6 +100,7 @@ if ($wpisPhp !== null) {
   });
 })();
 </script>
+<?php endif; ?>
 <x-dc>
 <helmet>
 <?php cmk_zasoby_ui(); ?>
@@ -117,27 +121,70 @@ if ($wpisPhp !== null) {
     .kalendarz-overlay, .kalendarz-card { animation:none; }
   }
 
-  .wpis-galeria { display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:28px; }
+  .wpis-strona { background:var(--navy-050); }
+  .wpis-uklad { max-width:var(--container-max); margin:auto; padding:24px var(--gutter) clamp(36px,6vw,80px); }
+  .wpis-powrot {
+    display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-bottom:12px;
+    color:var(--blue-700); font:var(--weight-semibold) 15px var(--font-display);
+  }
+  .wpis-kolumny { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,26%); gap:clamp(16px,2.4vw,32px); align-items:start; }
+  .wpis-kolumny--sam { grid-template-columns:minmax(0,900px); }
+  .wpis-karta {
+    padding:clamp(26px,3vw,42px) clamp(26px,4vw,54px); border:1px solid var(--border-subtle); border-radius:var(--radius-xl);
+    background:var(--white); box-shadow:var(--shadow-xs);
+  }
+  .wpis-naglowek { display:flex; align-items:center; gap:clamp(12px,3vw,32px); }
+  .wpis-naglowek > div { flex:1; min-width:0; }
+  .wpis-meta { display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; margin-bottom:14px; font-size:14px; color:var(--text-muted); }
+  .wpis-karta h1 {
+    margin:0; font-size:clamp(29px,3.8vw,52px); font-weight:var(--weight-semibold);
+    line-height:1.12; text-wrap:pretty; overflow-wrap:anywhere;
+  }
+  .wpis-grafika { flex:none; width:clamp(60px,10vw,128px); height:auto; }
+  .wpis-cta { margin-top:26px; }
+  .wpis-sasiedzi { display:grid; gap:10px; }
+  .wpis-sasiedzi h2 { margin:2px 0; font-size:20px; }
+  .wpis-skrot {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; align-items:center;
+    padding:16px; border:1px solid var(--border-subtle); border-radius:var(--radius-card);
+    background:var(--white); color:var(--navy-900);
+  }
+  .wpis-skrot:hover { border-color:var(--blue-200); }
+  .wpis-skrot small { grid-column:1/-1; color:var(--text-muted); font-size:13px; }
+  .wpis-skrot strong { font:var(--weight-semibold) 16px/1.35 var(--font-display); overflow-wrap:anywhere; }
+  .wpis-skrot svg { color:var(--blue-700); }
+  .wpis-galeria { display:grid; grid-template-columns:1fr; gap:12px; margin-top:28px; }
   .wpis-galeria img { display:block; width:100%; object-fit:cover; border-radius:var(--radius-card); }
   .wpis-galeria.promocja img, .miniatura.promocja { object-fit:contain; }
   .miniatura { display:block; width:96px; height:96px; object-fit:cover; border-radius:var(--radius-md); }
+  .miniatura--grafika { padding:4px; background:var(--blue-050); }
   .wpis-galeria:not(.wpis-galeria-2):not(.wpis-galeria-3plus) img { max-height:460px; }
-  .wpis-galeria-2 { grid-template-columns:1fr 1fr; }
+  .wpis-galeria-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .wpis-galeria-2 img { height:280px; }
-  .wpis-galeria-3plus { grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+  .wpis-galeria-3plus { grid-template-columns:repeat(auto-fit, minmax(min(100%,200px),1fr)); }
   .wpis-galeria-3plus img { height:220px; }
   .wpis-galeria-3plus img:first-child { grid-column:1 / -1; height:340px; }
-  @media (max-width:640px) {
+  @media (max-width:820px) {
+    .wpis-kolumny { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width:560px) {
+    .wpis-uklad { padding-top:12px; }
+    .wpis-karta { padding:20px; }
     .wpis-galeria-2, .wpis-galeria-3plus { grid-template-columns:1fr; }
-    .wpis-galeria-3plus img:first-child { height:220px; }
+    .wpis-galeria-2 img, .wpis-galeria-3plus img:first-child { height:220px; }
+    .miniatura { width:56px; height:56px; }
   }
 
   .ak-filtry { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:32px; }
   .ak-filtr { padding:9px 16px; border-radius:var(--radius-control); font-family:var(--font-display); font-size:14px; font-weight:var(--weight-medium); cursor:pointer; transition:var(--transition-control); }
 
-  #wpis-tresc { display:flex; flex-direction:column; gap:16px; font-size:var(--text-body-size); line-height:var(--leading-body); color:var(--navy-800); }
+  #wpis-tresc {
+    display:flex; flex-direction:column; gap:16px; margin-top:24px;
+    font-size:clamp(17px,1.5vw,19px); line-height:1.65; color:var(--navy-800); overflow-wrap:anywhere;
+  }
   #wpis-tresc p { margin:0; }
-  #wpis-tresc h3 { margin:8px 0 0; font-size:20px; color:var(--navy-900); }
+  #wpis-tresc > p:first-child { font-size:clamp(18px,1.8vw,22px); font-weight:var(--weight-medium); color:var(--navy-900); }
+  #wpis-tresc h2 { margin:8px 0 0; font-size:clamp(20px,2vw,26px); color:var(--navy-900); }
   #wpis-tresc ul { margin:0; padding-left:22px; display:flex; flex-direction:column; gap:6px; }
   #wpis-tresc strong { font-weight:var(--weight-semibold); color:var(--navy-900); }
   #wpis-tresc a { color:var(--blue-600); text-decoration:underline; }
@@ -150,80 +197,76 @@ if ($wpisPhp !== null) {
 
   <main>
 
-    <section aria-labelledby="tytul" style="background:var(--gradient-hero); color:var(--white);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y-tight) var(--gutter);">
-        <nav aria-label="Ścieżka" style="display:flex; align-items:center; gap:8px; font-size:14px; color:rgba(255,255,255,.66); margin-bottom:20px;">
-          <a href="index.php" style="color:rgba(255,255,255,.82); text-decoration:none;">Strona główna</a>
-          <span aria-hidden="true">/</span>
-          <sc-if value="{{ wpis }}">
-            <a href="aktualnosci.php" style="color:rgba(255,255,255,.82); text-decoration:none;">Aktualności</a>
-            <span aria-hidden="true">/</span>
-            <span style="color:var(--white);"><?= $wpisPhp ? cmk_h($wpisPhp['tytul']) : '{{ wpis.tytul }}' ?></span>
-          </sc-if>
-          <sc-if value="{{ !wpis }}">
-            <span style="color:var(--white);">Aktualności</span>
-          </sc-if>
-        </nav>
-        <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--blue-200); margin-bottom:14px;">Co u nas słychać</div>
-        <sc-if value="{{ wpis }}">
-          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;"><?= $wpisPhp ? cmk_h($wpisPhp['tytul']) : '{{ wpis.tytul }}' ?></h1>
-        </sc-if>
-        <sc-if value="{{ !wpis }}">
-          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;">Aktualności</h1>
-        </sc-if>
-      </div>
-    </section>
+    <?php if ($wpisPhp): ?>
+    <div class="wpis-strona">
+      <div class="wpis-uklad">
+        <a class="wpis-powrot" href="aktualnosci.php">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+          Wszystkie aktualności
+        </a>
+        <div class="wpis-kolumny {{ wpisUklad }}">
+          <article class="wpis-karta" aria-labelledby="tytul">
+            <header class="wpis-naglowek">
+              <div>
+                <div class="wpis-meta">
+                  <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Badge" tone="{{ wpis.typTone }}">{{ wpis.typEtykieta }}</x-import>
+                  <sc-if value="{{ wpis.terminOpis }}"><span>{{ wpis.terminOpis }}</span></sc-if>
+                  <sc-if value="{{ wpis.dataDoOpis }}"><span>Ważne do {{ wpis.dataDoOpis }}</span></sc-if>
+                </div>
+                <h1 id="tytul"><?= cmk_h($wpisPhp['tytul']) ?></h1>
+              </div>
+              <?php if ($wpisPhp['grafikaOkladki']): ?>
+                <img class="wpis-grafika" src="<?= cmk_h($wpisPhp['okladka']) ?>" width="128" height="128" alt="">
+              <?php endif; ?>
+            </header>
 
-    <sc-if value="{{ wpis }}">
-      <section aria-labelledby="wpis-h" style="background:var(--white);">
-        <div style="max-width:720px; margin:0 auto; padding:var(--section-y-tight) var(--gutter) var(--section-y);">
-          <h2 id="wpis-h" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">{{ wpis.tytul }}</h2>
-
-          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Badge" tone="{{ wpis.typTone }}">{{ wpis.typEtykieta }}</x-import>
-            <sc-if value="{{ wpis.terminOpis }}">
-              <span style="font-size:14px; color:var(--text-muted);">{{ wpis.terminOpis }}</span>
+            <?php cmk_ns_wpis($wpisPhp); ?>
+            <sc-if value="{{ wpis.trescHtml }}">
+              <div id="wpis-tresc"></div>
             </sc-if>
-            <sc-if value="{{ wpis.dataDoOpis }}">
-              <span style="font-size:14px; color:var(--text-muted);">· Ważne do {{ wpis.dataDoOpis }}</span>
-            </sc-if>
-          </div>
 
-          <sc-if value="{{ wpisMaZdjecia }}">
-            <div class="wpis-galeria {{ wpis.typ }} {{ wpisGaleriaKlasa }}">
-              <sc-for list="{{ obrazyWpisu }}" as="src" hint-placeholder-count="1">
-                <img src="{{ src }}" alt="" loading="lazy">
+            <sc-if value="{{ wpis.ctaUrl }}">
+              <div class="wpis-cta">
+                <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="{{ wpis.ctaUrl }}" icon-after="chevron-right" hint-size="auto,46px">{{ wpisCtaEtykieta }}</x-import>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ wpisMaZdjecia }}">
+              <div class="wpis-galeria {{ wpis.typ }} {{ wpisGaleriaKlasa }}">
+                <sc-for list="{{ wpis.zdjecia }}" as="src" hint-placeholder-count="1">
+                  <img src="{{ src }}" alt="" loading="lazy">
+                </sc-for>
+              </div>
+            </sc-if>
+          </article>
+
+          <sc-if value="{{ wpisMaSasiadow }}">
+            <nav class="wpis-sasiedzi" aria-labelledby="wpis-sasiedzi-h">
+              <h2 id="wpis-sasiedzi-h">Inne aktualności</h2>
+              <sc-for list="{{ wpisSasiedzi }}" as="a" hint-placeholder-count="2">
+                <a class="wpis-skrot" href="{{ a.href }}">
+                  <small>{{ a.typEtykieta }}</small>
+                  <strong>{{ a.tytul }}</strong>
+                  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
+                </a>
               </sc-for>
-            </div>
+            </nav>
           </sc-if>
-
-          <?php if ($wpisPhp) cmk_ns_wpis($wpisPhp); ?>
-          <sc-if value="{{ wpisMaTresc }}">
-            <div id="wpis-tresc"></div>
-          </sc-if>
-
-          <sc-if value="{{ wpis.ctaUrl }}">
-            <div style="margin-top:32px;">
-              <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="{{ wpis.ctaUrl }}" icon-after="chevron-right" hint-size="auto,46px">{{ wpisCtaEtykieta }}</x-import>
-            </div>
-          </sc-if>
-
-          <div style="margin-top:40px; padding-top:32px; border-top:1px solid var(--border-subtle); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="aktualnosci.php" variant="secondary" icon="chevron-left" hint-size="auto,46px">Wszystkie aktualności</x-import>
-            <div style="display:flex; gap:10px;">
-              <sc-if value="{{ wpisPoprzedni }}">
-                <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="{{ wpisPoprzedniHref }}" variant="ghost" icon="chevron-left" hint-size="auto,46px">Poprzedni</x-import>
-              </sc-if>
-              <sc-if value="{{ wpisNastepny }}">
-                <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="{{ wpisNastepnyHref }}" variant="ghost" icon-after="chevron-right" hint-size="auto,46px">Następny</x-import>
-              </sc-if>
-            </div>
-          </div>
+        </div>
+      </div>
+    </div>
+    <?php else: ?>
+      <section aria-labelledby="tytul" style="background:var(--gradient-hero); color:var(--white);">
+        <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y-tight) var(--gutter);">
+          <nav aria-label="Ścieżka" style="display:flex; align-items:center; gap:8px; font-size:14px; color:rgba(255,255,255,.66); margin-bottom:20px;">
+            <a href="index.php" style="color:rgba(255,255,255,.82); text-decoration:none;">Strona główna</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" style="color:var(--white);">Aktualności</span>
+          </nav>
+          <h1 id="tytul" style="margin:0; font-size:var(--text-display-2); font-weight:var(--weight-semibold); color:var(--white);">Aktualności</h1>
         </div>
       </section>
-    </sc-if>
 
-    <sc-if value="{{ !wpis }}">
       <section aria-labelledby="lista-h" style="background:var(--white);">
         <div style="max-width:800px; margin:0 auto; padding:var(--section-y-tight) var(--gutter) var(--section-y);">
           <h2 id="lista-h" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Lista aktualności</h2>
@@ -243,7 +286,7 @@ if ($wpisPhp !== null) {
             <p style="margin:0; font-size:var(--text-body-size); color:var(--text-muted);">Brak wpisów w tej kategorii.</p>
           </sc-if>
 
-          <?php if (!$wpisPhp) cmk_ns_aktualnosci($TRESC['aktualnosci']); ?>
+          <?php cmk_ns_aktualnosci($TRESC['aktualnosci']); ?>
           <sc-if value="{{ pokazListe }}">
             <div style="display:flex; flex-direction:column; gap:18px;">
               <sc-for list="{{ aktualnosciWidoczne }}" as="a" hint-placeholder-count="3">
@@ -252,7 +295,7 @@ if ($wpisPhp !== null) {
                     <div style="display:flex; gap:18px; align-items:flex-start;">
                       <sc-if value="{{ a.okladka }}">
                         <div style="position:relative; flex-shrink:0;">
-                          <img src="{{ a.okladka }}" alt="" loading="lazy" class="miniatura {{ a.typ }}">
+                          <img src="{{ a.okladka }}" alt="" loading="lazy" class="miniatura {{ a.typ }} {{ a.klasaMiniatury }}">
                           <sc-if value="{{ a.wiecejZdjec }}">
                             <span style="position:absolute; right:4px; bottom:4px; padding:2px 6px; border-radius:var(--radius-pill); background:rgba(14,26,60,.72); color:var(--white); font-size:11px; font-weight:var(--weight-semibold);">{{ a.wiecejZdjec }}</span>
                           </sc-if>
@@ -274,7 +317,7 @@ if ($wpisPhp !== null) {
           </sc-if>
         </div>
       </section>
-    </sc-if>
+    <?php endif; ?>
 
   </main>
 
@@ -386,23 +429,18 @@ class Component extends DCLogic {
     };
 
     if (wpisZrodlo) {
-      const obrazyWpisu = wpisZrodlo.zdjecia.length ? wpisZrodlo.zdjecia : [wpisZrodlo.okladka].filter(Boolean);
-      const n = obrazyWpisu.length;
+      const n = wpisZrodlo.zdjecia.length;
       const indeks = AKTUALNOSCI.indexOf(wpisZrodlo);
-      const poprzedni = AKTUALNOSCI[indeks + 1] || null;
-      const nastepny = AKTUALNOSCI[indeks - 1] || null;
+      const sasiedzi = [AKTUALNOSCI[indeks - 1], AKTUALNOSCI[indeks + 1]].filter(Boolean);
       return {
         ...wspolne,
         wpis: { ...wpisZrodlo, typTone: TYP_TONE[wpisZrodlo.typ] || 'neutral' },
-        obrazyWpisu,
         wpisMaZdjecia: n > 0,
         wpisGaleriaKlasa: n === 2 ? 'wpis-galeria-2' : (n >= 3 ? 'wpis-galeria-3plus' : ''),
-        wpisMaTresc: wpisZrodlo.akapity.length > 0,
         wpisCtaEtykieta: wpisZrodlo.ctaEtykieta || 'Dowiedz się więcej',
-        wpisPoprzedni: poprzedni,
-        wpisPoprzedniHref: poprzedni ? poprzedni.href : '',
-        wpisNastepny: nastepny,
-        wpisNastepnyHref: nastepny ? nastepny.href : ''
+        wpisSasiedzi: sasiedzi,
+        wpisMaSasiadow: sasiedzi.length > 0,
+        wpisUklad: sasiedzi.length ? '' : 'wpis-kolumny--sam'
       };
     }
 
@@ -416,12 +454,12 @@ class Component extends DCLogic {
       .map(a => ({
         ...a,
         typTone: TYP_TONE[a.typ] || 'neutral',
+        klasaMiniatury: a.grafikaOkladki ? 'miniatura--grafika' : '',
         wiecejZdjec: a.zdjecia.length > 1 ? ('+' + (a.zdjecia.length - 1)) : ''
       }));
 
     return {
       ...wspolne,
-      wpis: null,
       pokazFiltry: typyObecne.length > 1,
       filtry,
       aktualnosciWidoczne,
