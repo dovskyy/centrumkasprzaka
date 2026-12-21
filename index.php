@@ -291,6 +291,60 @@
     }
   }
 
+  .hero-copy { max-width:620px; padding-bottom:44px; }
+  .hero-awards {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px 18px;
+    margin-bottom:24px;
+    color:var(--white);
+  }
+  .hero-awards__label {
+    display:grid;
+    gap:3px;
+    margin:0;
+    font:700 15px/1.2 var(--font-display);
+  }
+  .hero-awards__label span {
+    color:rgba(255,255,255,.78);
+    font:400 12px/1.2 var(--font-display);
+  }
+  .hero-awards__years {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  .hero-awards__years li {
+    position:relative;
+    isolation:isolate;
+    display:grid;
+    place-items:center;
+    min-width:58px;
+    min-height:46px;
+    font:700 18px/1 var(--font-display);
+    font-variant-numeric:tabular-nums;
+  }
+  .hero-awards__years li::before {
+    content:"";
+    position:absolute;
+    z-index:-1;
+    inset:-4px 0;
+    background:url("uploads/znany-lekarz.webp") center / 80px no-repeat;
+    opacity:.30;
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .hero-awards__years li::before {
+      transition:transform .28s ease, opacity .28s ease;
+    }
+    .hero-awards__years li:hover::before {
+      transform:translateY(-3px) scale(1.06);
+      opacity:.44;
+    }
+  }
   .hero-phone-btn {
     flex-shrink:0;
     background: var(--white) !important;
@@ -307,7 +361,7 @@
 
   }
   @media (max-width:760px) {
-    .hero-copy { padding-bottom:48px !important; margin-top:-25px !important; }
+    .hero-copy { padding-bottom:32px; margin-top:-25px; }
     .hero-phone-btn { width:56px !important; padding:0 !important; }
     .hero-phone-label { display:none; }
   }
@@ -345,34 +399,8 @@
     .hero-header-wrap img { height:64px !important; }
   }
 
-  /* Złoto gwiazdki oceny. Wspólne dla obu platform — gwiazdka znaczy "ocena", platformę identyfikuje jej własny znak.
-     Nie trafia do tokenów DS, bo to konwencja serwisów z opiniami, a nie kolor marki CMK. */
-  :root { --star-rating:#F5B400; }
   .u-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .u-num { font-variant-numeric:tabular-nums; }
-
-  .hero-proof-bridge { position:relative; max-width:920px; margin:-42px auto 0; padding:0 var(--gutter); }
-  .hero-proof {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    padding:20px 0;
-    background:rgba(255,255,255,.97);
-    border:1px solid var(--border-subtle);
-    border-radius:var(--radius-card);
-    box-shadow:0 6px 20px rgba(14,26,60,.08);
-  }
-  .hero-proof__item { display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center; color:var(--navy-900); }
-  .hero-proof__item + .hero-proof__item { border-left:1px solid var(--border-subtle); }
-  .hero-proof__item:hover { text-decoration:none; color:var(--blue-700); }
-  .hero-proof__value { display:flex; gap:6px; align-items:center; font:700 25px/1.2 var(--font-display); letter-spacing:var(--tracking-display); }
-  .hero-proof__label { display:flex; align-items:center; gap:6px; color:var(--navy-700); font-size:15px; line-height:1.3; text-wrap:balance; }
-  @media (max-width:600px) {
-    .hero-proof-bridge { margin-top:-24px; }
-    .hero-proof { padding:16px 0; }
-    .hero-proof__value { font-size:20px; }
-    .hero-proof__label { font-size:13px; }
-    .hero-proof__label img { display:none; }
-  }
 
   /* Zespol/Specjalisci na stronie glownej: na desktopie stale 4 kolumny (jeden pelny rzad),
      ponizej 780px od razu 1 kolumna - bez posredniego stanu 2/3 kolumn, w ktorym ostatnia
@@ -407,20 +435,86 @@
   }
 
   /* Sekcja opinii */
-  .opinie-oceny { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
-  .ocena-pigulka { display:flex; align-items:center; gap:10px; min-height:46px; padding:10px 16px; border-radius:var(--radius-pill); background:var(--white); border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs); text-decoration:none; color:var(--navy-900); transition:var(--transition-control); }
-  .ocena-pigulka:hover { color:var(--navy-900); text-decoration:none; border-color:var(--blue-200); box-shadow:var(--shadow-sm); }
-  @media (max-width:520px) { .mobile-hide-google-text { display:none !important; } }
-
-  .reviews-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:24px; width:100%; text-align:left; }
-  .swipe-indicator { display:none; }
-  @media (max-width:960px) {
-    .reviews-grid { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:16px; -webkit-overflow-scrolling:touch; gap:16px; scroll-padding:0; margin:0; padding-left:0; padding-right:0; width:100%; align-self:stretch; }
-    .reviews-grid::-webkit-scrollbar { height:4px; }
-    .reviews-grid::-webkit-scrollbar-track { background:rgba(14,26,60,.05); border-radius:10px; }
-    .reviews-grid::-webkit-scrollbar-thumb { background:rgba(14,26,60,.15); border-radius:10px; }
-    .reviews-grid > div { flex:0 0 90%; scroll-snap-align:center; min-width:240px; }
-    .swipe-indicator { display:flex; font-size:13px; color:var(--text-muted); align-items:center; justify-content:center; gap:6px; }
+  .reviews-section { background:var(--surface-subtle); }
+  .reviews-inner {
+    max-width:var(--container-max);
+    margin:0 auto;
+    padding:var(--section-y-tight) var(--gutter);
+  }
+  .reviews-panel {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:16px;
+    margin-top:clamp(20px,3vw,32px);
+    padding:clamp(20px,3vw,36px);
+    background:var(--white);
+    border-radius:var(--radius-card);
+  }
+  .reviews-meta { flex:0 0 auto; max-width:300px; }
+  .reviews-sources { display:flex; flex-wrap:wrap; gap:0 16px; }
+  .reviews-source { display:inline-flex; align-items:center; gap:7px; min-height:44px; font:700 14px var(--font-display); }
+  .reviews-source img, .reviews-source svg { display:block; flex:none; }
+  .reviews-award {
+    margin:4px 0 0;
+    padding-inline-start:9px;
+    border-inline-start:2px solid var(--success-600);
+    color:var(--navy-700);
+    font-size:13px;
+    line-height:1.4;
+  }
+  .reviews-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(18px,2.4vw,32px);
+    min-width:0;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .reviews-grid { transition:opacity 1100ms ease-out; }
+    .reviews-grid--zanik { opacity:0; transition:opacity 650ms ease-in; }
+  }
+  .review {
+    min-width:0;
+    margin:0;
+    padding-inline-start:clamp(18px,2.4vw,32px);
+    border-inline-start:1px solid var(--border-subtle);
+  }
+  .review:first-child { padding-inline-start:0; border-inline-start:0; }
+  .review-text { margin:0 0 12px; color:var(--navy-900); font-size:17px; line-height:1.5; }
+  .review figcaption { color:var(--navy-700); font-size:13px; line-height:1.45; }
+  .review figcaption strong { color:var(--navy-900); }
+  .reviews-swipe { display:none; }
+  @media (width > 620px) {
+    .review { display:flex; flex-direction:column; }
+    .review figcaption { margin-top:auto; }
+  }
+  @media (max-width:620px) {
+    .reviews-swipe {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin:0;
+      padding-top:12px;
+      border-top:1px solid var(--border-subtle);
+      color:var(--navy-700);
+      font-size:13px;
+    }
+    .reviews-grid {
+      display:flex;
+      gap:14px;
+      overflow-x:auto;
+      padding:0 0 10px;
+      scroll-snap-type:x mandatory;
+      scrollbar-width:thin;
+      scrollbar-color:var(--grey-300) transparent;
+    }
+    .review {
+      flex:0 0 calc(100% - 20px);
+      padding-inline-start:14px;
+      scroll-snap-align:start;
+    }
+    .review:last-child { scroll-snap-align:end; }
+    .review-text { font-size:16px; }
   }
   /* Karta mapy — podgląd do kliknięcia, iframe dociąga się dopiero na żądanie */
   .mapa-karta { position:relative; height:340px; border-radius:var(--radius-photo); overflow:hidden; border:1px solid var(--border-subtle); background:var(--navy-050); }
@@ -518,50 +612,27 @@
       </div>
 
       <div style="position: relative; z-index: 1; max-width: var(--container-max); margin: 0 auto; padding: 72px var(--gutter) 0; display: flex; align-items: center; min-height: 540px;">
-        <div class="hero-copy" style="max-width: 620px; padding-bottom: 88px; flex-shrink: 1;">
+        <div class="hero-copy">
 
           <div class="hero-header-wrap" style="display: flex; align-items: center; gap: 24px; margin: 0 0 20px;">
             <img src="uploads/assets-1786096163757-0x49.webp" alt="Logo CMK" style="height: clamp(80px, 9vw, 120px); width: auto; object-fit: contain; flex-shrink: 0;">
             <h1 class="hero-h1" id="hero-h" style="margin:0; font-family:var(--font-logo); font-size:45px; font-weight:400; text-transform:uppercase; letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white);">Centrum Medyczne <span style="font-weight:200;">Kasprzaka</span></h1>
           </div>
-          <p style="margin:0 0 32px; font-size:var(--text-body-lg); line-height:var(--leading-body); color:rgba(255,255,255,.78); max-width:520px; text-wrap:pretty;">Konsultacje doświadczonych lekarzy i diagnostyka USG bez skierowania. Zapewniamy profesjonalną opiekę i szybkie terminy.</p>
+          <p style="margin:0 0 20px; font-size:var(--text-body-lg); line-height:var(--leading-body); color:rgba(255,255,255,.78); max-width:520px; text-wrap:pretty;">Konsultacje doświadczonych lekarzy i diagnostyka USG bez skierowania. Zapewniamy profesjonalną opiekę i szybkie terminy.</p>
+          <div class="hero-awards">
+            <p class="hero-awards__label" id="hero-awards-label">Najlepsza jakość <span>wg ZnanyLekarz.pl</span></p>
+            <ul class="hero-awards__years" aria-labelledby="hero-awards-label" role="list">
+              <li>2025</li>
+              <li>2024</li>
+            </ul>
+          </div>
           <div style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarz }}" size="lg" icon="calendar-check" hint-size="auto,56px">Umów wizytę online</x-import>
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="hero-phone-btn" aria-label="Zadzwoń do rejestracji, <?= CMK_TELEFON ?>" as="a" href="<?= CMK_TELEFON_HREF ?>" variant="onDark" size="lg" icon="phone" hint-size="auto,56px"><span class="hero-phone-label">Zadzwoń: <?= CMK_TELEFON ?></span></x-import>
           </div>
-
         </div>
-
       </div>
     </section>
-
-    <div class="hero-proof-bridge">
-      <div class="hero-proof">
-        <a class="hero-proof__item" href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka" target="_blank" rel="noopener noreferrer">
-          <span class="hero-proof__value">
-            <span class="u-num">1000+</span>
-          </span>
-          <span class="hero-proof__label">
-            Zadowolonych pacjentów
-          </span>
-        </a>
-        <a class="hero-proof__item" href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka" target="_blank" rel="noopener noreferrer">
-          <span class="hero-proof__value">
-            <span class="u-num">5,0</span>
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="var(--star-rating)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </span>
-          <span class="hero-proof__label">
-            <img src="uploads/znany-lekarz.webp" alt="" width="14" height="14" style="width:14px; height:14px; border-radius:3px; object-fit:contain;">
-            ZnanyLekarz
-          </span>
-          <span class="u-sr-only">Ocena 5,0 na 5 w serwisie ZnanyLekarz — otwiera się w nowej karcie</span>
-        </a>
-        <a class="hero-proof__item" href="specjalisci.php">
-          <span class="hero-proof__value"><span class="u-num">30+</span></span>
-          <span class="hero-proof__label">Lekarzy specjalistów</span>
-        </a>
-      </div>
-    </div>
 
     <section id="specjalizacje" aria-labelledby="spec-h" style="background:var(--white);">
       <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
@@ -686,132 +757,46 @@
       </div>
     </section>
 
-    <section id="opinie" aria-labelledby="opinie-h" style="background:var(--surface-subtle);">
-      <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-        <div data-reveal>
-          <div class="sekcja-z-linkiem">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Co mówią nasi pacjenci" lead="Opinie naszych pacjentów są dla nas bardzo ważne — zależy nam, aby każdy czuł się bezpiecznie i pod dobrą opieką. Poniżej publikujemy autentyczne oceny z profilu placówki w serwisie ZnanyLekarz." hint-size="100%,160px"></x-import>
-            <a id="zl-opinie-anchor" class="link-sekcji"
-               href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka"
-               target="_blank" rel="noopener noreferrer nofollow">
-              Zobacz opinie pacjentów
-              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
-            </a>
-          </div>
-          <!-- TODO: potwierdzić ocenę i dopisać liczbę opinii ZnanyLekarz. -->
-          <div class="opinie-oceny">
-            <a class="ocena-pigulka" href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka" target="_blank" rel="noopener noreferrer">
-              <img src="uploads/znany-lekarz.webp" alt="" width="20" height="20" style="width:20px; height:20px; border-radius:5px; object-fit:contain; flex-shrink:0;">
-              <span style="display:flex; align-items:baseline; gap:7px;">
-                <span class="u-num" style="font-family:var(--font-display); font-size:19px; font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); color:var(--navy-900);">5,0</span>
-                <span style="font-size:14px; color:var(--text-muted);">ZnanyLekarz</span>
-              </span>
-              <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="var(--star-rating)" style="flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              <span class="u-sr-only">Ocena 5,0 na 5 w serwisie ZnanyLekarz — otwiera się w nowej karcie</span>
-            </a>
-
-            <a class="ocena-pigulka" href="https://www.google.com/maps/search/?api=1&amp;query=Centrum%20Medyczne%20Kasprzaka%2C%20Marcina%20Kasprzaka%2031%2C%20Warszawa" target="_blank" rel="noopener noreferrer">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="flex-shrink:0;">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-              </svg>
-              <span style="display:flex; align-items:baseline; gap:7px;">
-                <span class="mobile-hide-google-text" style="font-family:var(--font-display); font-size:19px; font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); color:var(--navy-900);">Google</span>
-                <span style="font-size:14px; color:var(--text-muted);"><span class="u-num">87</span> opinii</span>
-              </span>
-              <span class="u-sr-only">Zobacz opinie w Google na podstawie 87 opinii — otwiera się w nowej karcie</span>
-            </a>
-          </div>
-        </div>
-
-        <h2 id="opinie-h" class="u-sr-only">Opinie pacjentów</h2>
-
-        <!--
-          Miejsce na oficjalny widget opinii ZnanyLekarz.
-          Wygeneruj go w panelu: Mój profil → Kanały rezerwacji → Utwórz widget → widget z opiniami.
-          Z wygenerowanego snippetu przenieś WSZYSTKIE atrybuty data-zlw-* / data-zl-* naraz na <a> w nagłówku sekcji
-          (id="zl-opinie-anchor" musi zostać). Znacznika <script> nie wklejaj — dociąga go leniwie
-          zamontujWidgetOpinii(), dopiero gdy sekcja wjedzie w viewport.
-          UWAGA: nie dodawaj samego data-zl-widget-facility bez kompletu atrybutów (w tym data-zlw-type).
-          widget.js z ZnanyLekarz skanuje CAŁĄ stronę pod kątem [data-zl-widget-facility] — jeśli ten link
-          ma ten atrybut, a modal kalendarza (#zl-widget-anchor) doładuje ten sam skrypt, widget kalendarza
-          wstrzykuje się także tutaj i deformuje ten przycisk. Dopóki brakuje kompletu atrybutów, ten <a>
-          zostaje zwykłym linkiem-fallbackiem bez żadnego data-zl-*.
-        -->
-        <div style="margin-top:24px; background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-card); box-shadow:var(--shadow-xs); padding:36px 28px 20px; display:flex; flex-direction:column; align-items:center; gap:16px; overflow:hidden;">
-          <div class="swipe-indicator">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8l4 4-4 4M7 16l-4-4 4-4M21 12H3"/></svg>
-            Przesuń, aby zobaczyć więcej
-          </div>
-          <div class="reviews-grid" data-reveal>
-            
-            <div style="background:var(--navy-050); border-radius:var(--radius-md); padding:24px; display:flex; flex-direction:column; gap:16px;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <div>
-                  <div style="font-family:var(--font-display); font-weight:var(--weight-bold); color:var(--navy-900); font-size:16px;">Edyta</div>
-                  <div style="font-size:12px; color:var(--success-700); background:var(--success-100); padding:3px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px; margin-top:6px; font-weight:var(--weight-medium);">
-                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Weryfikacja wizyty
-                  </div>
-                </div>
-                <div style="color:var(--star-rating); display:flex; gap:2px;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                </div>
-              </div>
-              <p style="margin:0; font-size:14.5px; line-height:1.6; color:var(--navy-800);">Doktor to świetny expert i dobry człowiek. Nie zostawia pacjenta samego po operacji, kiedy wychodzą dodatkowe rzeczy do zaopiekowania. Przywraca wiarę w to, że zawód lekarza to jednak misja, a ludzie, którzy go wykonują warci są naszego zaufania. Dziękuję Doktorze</p>
-              <div style="margin-top:auto; padding-top:16px; border-top:1px solid rgba(14,26,60,.08); font-size:12.5px; color:var(--text-muted); line-height:1.45;">
-                22 lipca 2026 • lek. Sebastian Janiczek • chirurgia ortopedyczna
-              </div>
+    <section id="opinie" class="reviews-section" aria-label="Opinie pacjentów">
+      <div class="reviews-inner">
+        <header class="sekcja-z-linkiem">
+          <x-import id="opinie-h" component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Opinie pacjentów" lead="Dziękujemy, że piszecie o swoich wizytach. Dzięki Wam wiemy, co robimy dobrze i co warto poprawić." hint-size="100%,160px"></x-import>
+          <div class="reviews-meta">
+            <div class="reviews-sources">
+              <!-- ID kotwicy jest używane przez opcjonalny widget opinii ZnanyLekarz. Atrybuty widgetu dodawaj wyłącznie jako kompletny zestaw z panelu. -->
+              <a id="zl-opinie-anchor" class="reviews-source"
+                 href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka#facility-opinion-stats"
+                 target="_blank" rel="noopener noreferrer nofollow" aria-label="Opinie na ZnanyLekarz (otwiera się w nowej karcie)">
+                <img src="uploads/znany-lekarz.webp" alt="" width="20" height="20">
+                ZnanyLekarz <span aria-hidden="true">↗</span>
+              </a>
+              <a class="reviews-source" href="https://www.google.com/maps/search/?api=1&amp;query=Centrum%20Medyczne%20Kasprzaka%2C%20Marcina%20Kasprzaka%2031%2C%20Warszawa"
+                 target="_blank" rel="noopener noreferrer" aria-label="Opinie w Google (otwiera się w nowej karcie)">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Google <span aria-hidden="true">↗</span>
+              </a>
             </div>
-
-            <div style="background:var(--navy-050); border-radius:var(--radius-md); padding:24px; display:flex; flex-direction:column; gap:16px;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <div>
-                  <div style="font-family:var(--font-display); font-weight:var(--weight-bold); color:var(--navy-900); font-size:16px;">Dariusz</div>
-                  <div style="font-size:12px; color:var(--success-700); background:var(--success-100); padding:3px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px; margin-top:6px; font-weight:var(--weight-medium);">
-                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Weryfikacja wizyty
-                  </div>
-                </div>
-                <div style="color:var(--star-rating); display:flex; gap:2px;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                </div>
-              </div>
-              <p style="margin:0; font-size:14.5px; line-height:1.6; color:var(--navy-800);">Bardzo dziękuję za profesjonalne podejście. Badanie Doppler wykonane skrupulatnie i drobiazgowo. Pani Doktor ma świetne podejście do pacjenta. Gorąco polecam!</p>
-              <div style="margin-top:auto; padding-top:16px; border-top:1px solid rgba(14,26,60,.08); font-size:12.5px; color:var(--text-muted); line-height:1.45;">
-                9 lipca 2026 • dr n. med. Dagmara Gralak-Łachowska • USG / doppler
-              </div>
-            </div>
-
-            <div style="background:var(--navy-050); border-radius:var(--radius-md); padding:24px; display:flex; flex-direction:column; gap:16px;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <div>
-                  <div style="font-family:var(--font-display); font-weight:var(--weight-bold); color:var(--navy-900); font-size:16px;">A.O.</div>
-                  <div style="font-size:12px; color:var(--success-700); background:var(--success-100); padding:3px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:4px; margin-top:6px; font-weight:var(--weight-medium);">
-                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Weryfikacja wizyty
-                  </div>
-                </div>
-                <div style="color:var(--star-rating); display:flex; gap:2px;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                </div>
-              </div>
-              <p style="margin:0; font-size:14.5px; line-height:1.6; color:var(--navy-800);">Wizyta odbyła się punktualnie, w miłej i spokojniej atmosferze, na wszystkie moje pytania i wątpliwości pani doktor udzieliła wyczerpującej odpowiedzi oraz dała zalecenia. Serdecznie polecam</p>
-              <div style="margin-top:auto; padding-top:16px; border-top:1px solid rgba(14,26,60,.08); font-size:12.5px; color:var(--text-muted); line-height:1.45;">
-                27 czerwca 2026 • dr Anna Siniarska • konsultacja okulistyczna
-              </div>
-            </div>
+            <p class="reviews-award">Wyróżnienie ZnanyLekarz „Najlepsza jakość” · 2025 i 2024</p>
+          </div>
+        </header>
+        <div class="reviews-panel">
+          <p class="reviews-swipe" aria-hidden="true">Przesuń, aby przeczytać drugą opinię <span>→</span></p>
+          <div id="reviews-grid" class="{{ klasaListyOpinii }}" role="region" aria-label="Wybrane opinie pacjentów" tabindex="0">
+            <sc-for list="{{ widoczneOpinie }}" as="opinia" hint-placeholder-count="2">
+              <figure class="review">
+                <p class="review-text">{{ opinia.tekst }}</p>
+                <figcaption>
+                  <strong>{{ opinia.autor }}</strong> · wizyta zweryfikowana<br>
+                  {{ opinia.usluga }} · <time datetime="{{ opinia.data }}">{{ opinia.dataOpis }}</time><br>
+                  {{ opinia.specjalista }}
+                </figcaption>
+              </figure>
+            </sc-for>
           </div>
         </div>
       </div>
@@ -1025,11 +1010,17 @@ const AKTUALNOSCI = window.TRESC.aktualnosci.slice(0, 3).map((a, i) => {
 });
 
 <?php readfile(__DIR__ . '/inc/terminy.js'); ?>
+<?php readfile(__DIR__ . '/inc/opinie.js'); ?>
 
 class Component extends DCLogic {
   // "teraz" nie jest nigdzie czytane — służy wyłącznie za wyzwalacz przerysowania co minutę,
   // żeby renderVals policzył status otwarcia od nowa.
-  state = { pokazPasek: false, szeroki: true, menuOtwarte: false, kalendarzOtwarty: false, widgetLekarzaOtwarty: false, mapaWlaczona: false, fabMenuOtwarte: false, teraz: Date.now() };
+  state = {
+    pokazPasek: false, szeroki: true, menuOtwarte: false, kalendarzOtwarty: false,
+    widgetLekarzaOtwarty: false, mapaWlaczona: false, fabMenuOtwarte: false, teraz: Date.now(),
+    indeksOpinii: 0, opinieZanikaja: false
+  };
+  kolejnoscOpinii = potasujOpinie(OPINIE);
   aktualizuj = () => {
     const waski = window.innerWidth < 1120;
     const next = waski && window.scrollY > 420;
@@ -1132,6 +1123,27 @@ class Component extends DCLogic {
     const el = document.querySelector('.spec-grid');
     if (el) el.scrollBy({ left: 320, behavior: 'smooth' });
   };
+  zmienPareOpinii = () => {
+    const indeksOpinii = (this.state.indeksOpinii + 2) % this.kolejnoscOpinii.length;
+    if (indeksOpinii === 0) {
+      const ostatniaPara = this.kolejnoscOpinii.slice(-2);
+      const [pierwsza, druga, ...pozostale] = potasujOpinie(OPINIE.filter((opinia) => !ostatniaPara.includes(opinia)));
+      this.kolejnoscOpinii = [pierwsza, druga, ...potasujOpinie([...pozostale, ...ostatniaPara])];
+    }
+    this.setState({ indeksOpinii, opinieZanikaja: false }, () => {
+      const lista = document.getElementById('reviews-grid');
+      if (lista) lista.scrollLeft = 0;
+    });
+  };
+  nastepneOpinie = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.zmienPareOpinii();
+      return;
+    }
+    this.setState({ opinieZanikaja: true }, () => {
+      this.przejscieOpinii = setTimeout(this.zmienPareOpinii, 650);
+    });
+  };
   zatrzymaj = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
   obslugaKlawiszy = (e) => {
     if (e.key === 'Escape' && this.state.kalendarzOtwarty) this.zamknijKalendarz();
@@ -1143,6 +1155,7 @@ class Component extends DCLogic {
     window.addEventListener('resize', this.aktualizuj);
     window.addEventListener('keydown', this.obslugaKlawiszy);
     this.zegar = setInterval(() => this.setState({ teraz: Date.now() }), 60000);
+    this.zegarOpinii = setInterval(this.nastepneOpinie, ODSTEP_ROTACJI_OPINII);
     setTimeout(() => {
       const sekcja = document.getElementById('opinie');
       if (!sekcja) return;
@@ -1162,6 +1175,8 @@ class Component extends DCLogic {
     window.removeEventListener('keydown', this.obslugaKlawiszy);
     if (this.zegar) clearInterval(this.zegar);
     if (this.obserwatorOpinii) this.obserwatorOpinii.disconnect();
+    clearInterval(this.zegarOpinii);
+    clearTimeout(this.przejscieOpinii);
     document.body.style.overflow = '';
   }
   renderVals() {
@@ -1170,6 +1185,10 @@ class Component extends DCLogic {
     const kropka = 'width:8px; height:8px; border-radius:50%; flex-shrink:0; background:currentColor;';
     return {
       specjalizacje: SPECJALIZACJE.filter((s) => s.naStronieGlownej),
+      widoczneOpinie: this.kolejnoscOpinii.slice(this.state.indeksOpinii, this.state.indeksOpinii + 2).map((opinia) => ({
+        ...opinia, dataOpis: FORMAT_DATY_OPINII.format(new Date(opinia.data))
+      })),
+      klasaListyOpinii: this.state.opinieZanikaja ? 'reviews-grid reviews-grid--zanik' : 'reviews-grid',
       przewinSpecjalizacjeLewo: this.przewinSpecjalizacjeLewo,
       przewinSpecjalizacjePrawo: this.przewinSpecjalizacjePrawo,
       // Limit widocznych kart robi CSS (.zespol-siatka), nie JS - na desktopie siatka
