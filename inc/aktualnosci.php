@@ -38,6 +38,7 @@ function cmk_normalizuj_aktualnosci($lista) {
         if (!array_key_exists($typ, CMK_TYPY_AKTUALNOSCI)) $typ = 'aktualnosc';
         $r['typ'] = $typ;
         $r['typEtykieta'] = CMK_TYPY_AKTUALNOSCI[$typ];
+        $r['okladka'] = $r['zdjecia'][0] ?? ($typ === 'promocja' ? 'assets/promocja.png' : null);
 
         $data = (string) ($rekord['data'] ?? '');
         $r['data'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $data) ? $data : '';
@@ -50,6 +51,11 @@ function cmk_normalizuj_aktualnosci($lista) {
         $r['przypiety'] = !empty($rekord['przypiety']);
 
         $r['dataOpis'] = cmk_data_opis($r['data'], $miesiace);
+        $termin = (string) ($rekord['dataWydarzenia'] ?? '');
+        $r['dataWydarzeniaOpis'] = $typ === 'wydarzenie' && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $termin, $d)
+            && checkdate((int) $d[2], (int) $d[3], (int) $d[1])
+            ? cmk_data_opis($termin, $miesiace) : '';
+        $r['terminOpis'] = $r['dataWydarzeniaOpis'] ?: $r['dataOpis'];
         $r['dataDoOpis'] = cmk_data_opis($r['dataDo'], $miesiace);
 
         $tresc = str_replace(["\r\n", "\r"], "\n", (string) ($rekord['tresc'] ?? ''));

@@ -16,7 +16,7 @@ if ($slug !== '') {
 if ($wpisPhp !== null) {
     $seoTytul = $wpisPhp['tytul'] . ' — Centrum Medyczne Kasprzaka';
     $seoOpis = $wpisPhp['zajawka'] !== '' ? $wpisPhp['zajawka'] : 'Aktualności i ogłoszenia Centrum Medycznego Kasprzaka przy ul. Kasprzaka 31 w Warszawie.';
-    $seoObrazek = !empty($wpisPhp['zdjecia'][0]) ? CMK_BAZOWY_URL . '/' . $wpisPhp['zdjecia'][0] : CMK_BAZOWY_URL . '/uploads/assets-1786096163757-0x49.webp';
+    $seoObrazek = CMK_BAZOWY_URL . '/' . ($wpisPhp['okladka'] ?? 'uploads/assets-1786096163757-0x49.webp');
     $seoTyp = 'article';
     $seoUrl = CMK_BAZOWY_URL . '/aktualnosci.php?post=' . rawurlencode($wpisPhp['id']);
 } else {
@@ -120,6 +120,8 @@ if ($wpisPhp !== null) {
 
   .wpis-galeria { display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:28px; }
   .wpis-galeria img { display:block; width:100%; object-fit:cover; border-radius:var(--radius-card); }
+  .wpis-galeria.promocja img, .miniatura.promocja { object-fit:contain; }
+  .miniatura { display:block; width:96px; height:96px; object-fit:cover; border-radius:var(--radius-md); }
   .wpis-galeria:not(.wpis-galeria-2):not(.wpis-galeria-3plus) img { max-height:460px; }
   .wpis-galeria-2 { grid-template-columns:1fr 1fr; }
   .wpis-galeria-2 img { height:280px; }
@@ -180,8 +182,8 @@ if ($wpisPhp !== null) {
 
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Badge" tone="{{ wpis.typTone }}">{{ wpis.typEtykieta }}</x-import>
-            <sc-if value="{{ wpis.dataOpis }}">
-              <span style="font-size:14px; color:var(--text-muted);">{{ wpis.dataOpis }}</span>
+            <sc-if value="{{ wpis.terminOpis }}">
+              <span style="font-size:14px; color:var(--text-muted);">{{ wpis.terminOpis }}</span>
             </sc-if>
             <sc-if value="{{ wpis.dataDoOpis }}">
               <span style="font-size:14px; color:var(--text-muted);">· Ważne do {{ wpis.dataDoOpis }}</span>
@@ -189,8 +191,8 @@ if ($wpisPhp !== null) {
           </div>
 
           <sc-if value="{{ wpisMaZdjecia }}">
-            <div class="wpis-galeria {{ wpisGaleriaKlasa }}">
-              <sc-for list="{{ wpis.zdjecia }}" as="src" hint-placeholder-count="1">
+            <div class="wpis-galeria {{ wpis.typ }} {{ wpisGaleriaKlasa }}">
+              <sc-for list="{{ obrazyWpisu }}" as="src" hint-placeholder-count="1">
                 <img src="{{ src }}" alt="" loading="lazy">
               </sc-for>
             </div>
@@ -247,9 +249,9 @@ if ($wpisPhp !== null) {
                 <a href="{{ a.href }}" style="text-decoration:none; display:block;">
                   <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Card" interactive="{{ true }}">
                     <div style="display:flex; gap:18px; align-items:flex-start;">
-                      <sc-if value="{{ a.miniatura }}">
+                      <sc-if value="{{ a.okladka }}">
                         <div style="position:relative; flex-shrink:0;">
-                          <img src="{{ a.miniatura }}" alt="" loading="lazy" style="display:block; width:96px; height:96px; object-fit:cover; border-radius:var(--radius-md);">
+                          <img src="{{ a.okladka }}" alt="" loading="lazy" class="miniatura {{ a.typ }}">
                           <sc-if value="{{ a.wiecejZdjec }}">
                             <span style="position:absolute; right:4px; bottom:4px; padding:2px 6px; border-radius:var(--radius-pill); background:rgba(14,26,60,.72); color:var(--white); font-size:11px; font-weight:var(--weight-semibold);">{{ a.wiecejZdjec }}</span>
                           </sc-if>
@@ -258,7 +260,7 @@ if ($wpisPhp !== null) {
                       <div style="min-width:0;">
                         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                           <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Badge" tone="{{ a.typTone }}">{{ a.typEtykieta }}</x-import>
-                          <span style="font-size:13px; color:var(--text-muted);">{{ a.dataOpis }}</span>
+                          <span style="font-size:13px; color:var(--text-muted);">{{ a.terminOpis }}</span>
                         </div>
                         <h3 style="margin:0 0 8px; font-family:var(--font-display); font-size:19px; font-weight:var(--weight-bold); color:var(--navy-900);">{{ a.tytul }}</h3>
                         <p style="margin:0; font-size:14.5px; line-height:1.6; color:var(--text-muted);">{{ a.zajawka }}</p>
@@ -383,13 +385,15 @@ class Component extends DCLogic {
     };
 
     if (wpisZrodlo) {
-      const n = wpisZrodlo.zdjecia.length;
+      const obrazyWpisu = wpisZrodlo.zdjecia.length ? wpisZrodlo.zdjecia : [wpisZrodlo.okladka].filter(Boolean);
+      const n = obrazyWpisu.length;
       const indeks = AKTUALNOSCI.indexOf(wpisZrodlo);
       const poprzedni = AKTUALNOSCI[indeks + 1] || null;
       const nastepny = AKTUALNOSCI[indeks - 1] || null;
       return {
         ...wspolne,
         wpis: { ...wpisZrodlo, typTone: TYP_TONE[wpisZrodlo.typ] || 'neutral' },
+        obrazyWpisu,
         wpisMaZdjecia: n > 0,
         wpisGaleriaKlasa: n === 2 ? 'wpis-galeria-2' : (n >= 3 ? 'wpis-galeria-3plus' : ''),
         wpisMaTresc: wpisZrodlo.akapity.length > 0,
@@ -411,7 +415,6 @@ class Component extends DCLogic {
       .map(a => ({
         ...a,
         typTone: TYP_TONE[a.typ] || 'neutral',
-        miniatura: a.zdjecia[0] || null,
         wiecejZdjec: a.zdjecia.length > 1 ? ('+' + (a.zdjecia.length - 1)) : ''
       }));
 

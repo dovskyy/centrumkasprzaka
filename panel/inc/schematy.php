@@ -101,9 +101,10 @@ $schematy = [
         'pola' => [
             'tytul'       => ['etykieta' => 'Tytuł', 'typ' => 'text', 'wymagane' => true, 'grupa' => 'Treść', 'kolumna' => 'glowna'],
             'tresc'       => ['etykieta' => 'Treść', 'typ' => 'markdown', 'grupa' => 'Treść', 'kolumna' => 'glowna', 'pomoc' => 'Pusta linia = nowy akapit. Można zostawić puste, jeśli wpis to samo zdjęcie.'],
-            'zdjecia'     => ['etykieta' => 'Zdjęcia', 'typ' => 'galeria', 'grupa' => 'Treść', 'kolumna' => 'glowna', 'pomoc' => 'Można dodać kilka naraz; wpis działa też bez żadnego. Maksymalnie 8.'],
+            'zdjecia'     => ['etykieta' => 'Zdjęcia i grafiki', 'typ' => 'galeria', 'grupa' => 'Treść', 'kolumna' => 'glowna', 'pomoc' => 'Pierwszy obraz jest okładką wpisu. Promocja bez zdjęć otrzyma domyślną ilustrację ze znakiem %. Możesz dodać do 8 obrazów.'],
             'typ'         => ['etykieta' => 'Rodzaj wpisu', 'typ' => 'wybor', 'opcje' => CMK_TYPY_AKTUALNOSCI, 'grupa' => 'Publikacja', 'kolumna' => 'boczna'],
             'data'        => ['etykieta' => 'Data wpisu', 'typ' => 'data', 'wymagane' => true, 'grupa' => 'Publikacja', 'kolumna' => 'boczna'],
+            'dataWydarzenia' => ['etykieta' => 'Data wydarzenia', 'typ' => 'data', 'grupa' => 'Publikacja', 'kolumna' => 'boczna', 'pomoc' => 'Opcjonalnie. Widoczna tylko dla wpisów typu „Wydarzenie”.'],
             'dataDo'      => ['etykieta' => 'Widoczne do', 'typ' => 'data', 'grupa' => 'Publikacja', 'kolumna' => 'boczna', 'pomoc' => 'Opcjonalnie — po tym dniu wpis sam zniknie ze strony.'],
             'przypiety'   => ['etykieta' => 'Przypnij na górze listy', 'typ' => 'checkbox', 'grupa' => 'Publikacja', 'kolumna' => 'boczna'],
             'ctaEtykieta' => ['etykieta' => 'Napis na przycisku', 'typ' => 'text', 'grupa' => 'Przycisk (opcjonalnie)', 'kolumna' => 'boczna', 'placeholder' => 'np. „Umów badanie”', 'zwiniete' => true],

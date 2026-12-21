@@ -388,26 +388,65 @@
     .kalendarz-overlay, .kalendarz-card { animation:none; }
   }
 
-  .ak-featured { position:relative; }
-  .ak-featured-slide { position:absolute; inset:0; display:block; opacity:0; pointer-events:none; text-decoration:none !important; transition:opacity 2.2s ease-in-out; }
-  .ak-featured-slide:hover, .ak-featured-slide * { text-decoration:none !important; cursor:pointer !important; }
-  .ak-featured-slide.ak-aktywny { position:relative; opacity:1; pointer-events:auto; }
-  .ak-featured-inner { display:flex; align-items:stretch; height: 420px; }
-  .ak-featured-img { width:45%; flex-shrink:0; display:flex; align-items:center; justify-content:center; object-fit:cover; min-height:0; height:100%; border-radius: var(--radius-card) 0 0 var(--radius-card); -webkit-mask-image: linear-gradient(to right, black 80%, transparent 100%); mask-image: linear-gradient(to right, black 80%, transparent 100%); }
-  .ak-featured-content { flex:1; min-width:0; padding:44px 48px; display:flex; flex-direction:column; justify-content:center; margin-left:-5%; z-index:2; }
-  .ak-featured-tytul { margin:0 0 16px; font-family:var(--font-display); font-size:26px; font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:1.25; color:var(--navy-900); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .ak-featured-zajawka { margin:0 0 22px; font-size:15.5px; line-height:1.65; color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-  .ak-featured-cta { display:inline-flex; align-items:center; gap:7px; font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:14.5px; color:var(--blue-600); }
-  .ak-featured-slide:hover .ak-featured-cta { color:var(--blue-700); }
-  .ak-kropka { width:9px; height:9px; border-radius:50%; border:none; padding:0; background:var(--border-default); cursor:pointer; transition:background .5s ease, transform .5s ease; }
-  .ak-kropka.ak-aktywny { background:var(--blue-600); transform:scale(1.35); }
-  @media (max-width:760px) {
-    .ak-featured-inner { flex-direction:column; height: auto; }
-    .ak-featured-img { width:100%; min-height:0; height:240px; border-radius: var(--radius-card) var(--radius-card) 0 0; -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, black 80%, transparent 100%); }
-    .ak-featured-content { padding:28px 26px; margin-left:0; margin-top:-5%; }
-    .ak-featured-tytul { font-size:21px; }
+  .ak-wrap { max-width:var(--container-max); margin:auto; padding:var(--section-y-tight) var(--gutter); }
+  .ak-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
+  .ak-head h2 { margin:0; letter-spacing:var(--tracking-display); }
+  .ak-list { display:grid; grid-template-columns:1.9fr 1fr; column-gap:clamp(24px,3vw,48px); }
+  .ak-card { display:flex; align-items:center; gap:18px; min-width:0; color:var(--blue-600); }
+  .ak-card:hover { text-decoration:none; }
+  .ak-copy { flex:1; min-width:0; }
+  .ak-meta, .ak-cta { font:var(--weight-bold) 14px/1.45 var(--font-display); }
+  .ak-meta .ak-term::before { content:"/"; margin:0 10px; }
+  .ak-card h3 {
+    margin:10px 0 0; font-size:clamp(18px,1.6vw,22px); line-height:1.22;
+    letter-spacing:var(--tracking-display); text-wrap:balance; overflow-wrap:anywhere;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
   }
-  @media (prefers-reduced-motion: reduce) { .ak-featured-slide { transition:none; } }
+  .ak-card:is(:hover,:focus-visible) h3 { color:inherit; }
+  .ak-arrow { flex:none; }
+  .ak-side { grid-column:2; justify-content:space-between; padding:18px 0; }
+  .ak-side + .ak-side { border-top:1px solid var(--navy-200); }
+  @media (min-width:901px) {
+    .ak-side:nth-child(2):last-child { grid-row:1/3; }
+  }
+  .ak-lead { grid-row:1/3; gap:clamp(18px,2.4vw,36px); min-height:236px; }
+  .ak-lead:only-child { grid-column:1/-1; }
+  .ak-lead h3 { font-size:clamp(28px,2.65vw,38px); line-height:1.12; margin:18px 0 30px; }
+  .ak-cta { display:inline-flex; align-items:center; gap:8px; font-size:16px; }
+  .ak-img { width:48%; align-self:stretch; height:auto; min-height:0; object-fit:cover; contain:size; }
+  .ak-date { width:40%; display:grid; justify-items:center; font:700 24px/1.2 var(--font-display); }
+  .ak-date b { font-size:clamp(96px,10vw,148px); line-height:1; letter-spacing:-.07em; padding-right:.07em; }
+  .ak-poster { background:#043fbb; color:white; padding-left:clamp(20px,2.3vw,34px); gap:8px; }
+  .ak-poster .ak-copy { padding:24px 0; }
+  .ak-poster h3, .ak-poster:hover { color:white; }
+  .ak-poster .ak-img { order:1; width:42%; object-fit:contain; padding:clamp(10px,1.4vw,20px); }
+  .ak-poster:is(:hover,:focus-visible) .ak-cta { text-decoration:underline; text-underline-offset:5px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .ak-arrow { transition:transform .2s ease; }
+    .ak-card:is(:hover,:focus-visible) .ak-arrow { transform:translate(3px,-3px); }
+  }
+  @media (max-width:900px) {
+    .ak-list { grid-template-columns:1fr; }
+    .ak-lead { min-height:200px; margin-bottom:10px; }
+    .ak-side { grid-column:1; padding:14px 0; }
+    .ak-head { margin-bottom:14px; }
+    .ak-meta, .ak-all { font-size:13px; }
+    .ak-side h3 { margin-top:5px; }
+  }
+  @media (max-width:560px) {
+    .ak-all { text-transform:capitalize; }
+    .ak-all span { display:none; }
+    .ak-lead { min-height:156px; gap:14px; }
+    .ak-img, .ak-date { width:36%; }
+    .ak-lead h3 { font-size:clamp(20px,5.5vw,26px); margin:10px 0 16px; -webkit-line-clamp:4; }
+    .ak-meta { font-size:12px; }
+    .ak-meta .ak-term::before { margin:0 5px; }
+    .ak-cta { font-size:14px; }
+    .ak-poster { padding-left:14px; gap:4px; }
+    .ak-poster .ak-copy { padding:16px 0; }
+    .ak-date { font-size:16px; }
+    .ak-date b { font-size:70px; }
+  }
 
 </style>
 </helmet>
@@ -427,6 +466,7 @@
         <div class="hero-bg-grad-x" style="position: absolute; inset: 0; background: linear-gradient(to right, #0e1a3c 0%, rgba(14,26,60,0.95) 25%, rgba(14,26,60,0.3) 60%, transparent 100%); pointer-events: none;"></div>
         <!-- Gradient od dołu do przyciemnienia sekcji -->
         <div class="hero-bg-grad-y" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,26,60,0.9) 0%, rgba(14,26,60,0.3) 30%, transparent 100%); pointer-events: none;"></div>
+        <div class="hero-wave"></div>
       </div>
 
       <div style="position: relative; z-index: 1; max-width: var(--container-max); margin: 0 auto; padding: 72px var(--gutter) 0; display: flex; align-items: center; min-height: 540px;">
@@ -466,7 +506,6 @@
             <img src="uploads/znany-lekarz.webp" alt="" width="14" height="14" style="width:14px; height:14px; border-radius:3px; object-fit:contain;">
             ZnanyLekarz
           </span>
-        <div class="hero-wave"></div>
           <span class="u-sr-only">Ocena 5,0 na 5 w serwisie ZnanyLekarz — otwiera się w nowej karcie</span>
         </a>
         <a class="hero-proof__item" href="specjalisci.php">
@@ -753,51 +792,38 @@
     </section>
 
     <sc-if value="{{ saAktualnosci }}">
-      <section id="aktualnosci" aria-labelledby="aktualnosci-h" style="background:var(--white);">
-        <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; gap:20px; flex-wrap:wrap;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Aktualności" hint-size="100%,90px" style="margin-bottom:0; flex:1;"></x-import>
-            <sc-if value="{{ pokazKropki }}">
-              <div style="display:flex; gap:10px; margin-bottom:12px;">
-                <sc-for list="{{ aktualnosciKropki }}" as="k" hint-placeholder-count="3">
-                  <button type="button" aria-label="{{ k.etykieta }}" onClick="{{ k.wybierz }}" class="ak-kropka {{ k.aktywnaKlasa }}"></button>
-                </sc-for>
-              </div>
-            </sc-if>
+      <section id="aktualnosci" aria-labelledby="aktualnosci-h">
+        <div class="ak-wrap">
+          <div class="ak-head">
+            <h2 id="aktualnosci-h">Aktualności</h2>
+            <a class="link-sekcji ak-all" href="aktualnosci.php" aria-label="Zobacz wszystkie aktualności">
+              <span>Zobacz</span> wszystkie
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
+            </a>
           </div>
-
-          <div class="ak-featured" onMouseEnter="{{ zatrzymajKaruzele }}" onMouseLeave="{{ wznowKaruzele }}">
-            <sc-for list="{{ aktualnosciTeaser }}" as="a" hint-placeholder-count="1">
-              <a href="{{ a.href }}" class="ak-featured-slide {{ a.aktywnaKlasa }}">
-                <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Card" padding="0" style="height:100%; overflow:hidden; cursor:pointer !important;">
-                  <div class="ak-featured-inner">
-                    <sc-if value="{{ a.miniatura }}">
-                      <img src="{{ a.miniatura }}" alt="" loading="lazy" class="ak-featured-img">
-                    </sc-if>
-                    <sc-if value="{{ !a.miniatura }}">
-                      <div class="ak-featured-img ak-featured-img--brak" style="background:var(--gradient-hero);">
-                        <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Icon" name="{{ a.ikona }}" size="48px" color="rgba(255,255,255,.85)" hint-size="48px,48px"></x-import>
-                      </div>
-                    </sc-if>
-                    <div class="ak-featured-content">
-                      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-                        <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Badge" tone="{{ a.typTone }}">{{ a.typEtykieta }}</x-import>
-                        <span style="font-size:13px; color:var(--text-muted);">{{ a.dataOpis }}</span>
-                      </div>
-                      <h3 class="ak-featured-tytul">{{ a.tytul }}</h3>
-                      <p class="ak-featured-zajawka">{{ a.zajawka }}</p>
-                      <span class="ak-featured-cta">Czytaj więcej
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                      </span>
-                    </div>
-                  </div>
-                </x-import>
+          <div class="ak-list">
+            <sc-for list="{{ aktualnosciTeaser }}" as="a" hint-placeholder-count="3">
+              <a href="{{ a.href }}" class="ak-card {{ a.klasa }}">
+                <sc-if value="{{ a.obraz }}">
+                  <img class="ak-img" src="{{ a.obraz }}" alt="" loading="lazy">
+                </sc-if>
+                <sc-if value="{{ a.dzien }}">
+                  <div class="ak-date"><b>{{ a.dzien }}</b>{{ a.miesiac }}</div>
+                </sc-if>
+                <div class="ak-copy">
+                  <div class="ak-meta">{{ a.typEtykieta }}<sc-if value="{{ a.termin }}"><span class="ak-term">{{ a.termin }}</span></sc-if></div>
+                  <h3>{{ a.tytul }}</h3>
+                  <sc-if value="{{ a.glowny }}">
+                    <span class="ak-cta">{{ a.link }}
+                      <svg class="ak-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M5 5h14v14"/></svg>
+                    </span>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ !a.glowny }}">
+                  <svg class="ak-arrow" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M5 5h14v14"/></svg>
+                </sc-if>
               </a>
             </sc-for>
-          </div>
-
-          <div style="display:flex; justify-content:center; margin-top:36px;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="aktualnosci.php" variant="secondary" icon-after="chevron-right" hint-size="auto,46px">Zobacz wszystkie</x-import>
           </div>
         </div>
       </section>
@@ -954,28 +980,30 @@ const DNI_KIEDY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 
 // współdzielone z specjalisci.php.
 const SPECJALIZACJE = window.TRESC.specjalizacje;
 const LEKARZE = window.TRESC.lekarze;
-const AKTUALNOSCI = window.TRESC.aktualnosci;
-const AK_TYP_TONE = { promocja: 'brand', wydarzenie: 'teal', aktualnosc: 'neutral' };
-const AK_TYP_IKONA = { promocja: 'percent', wydarzenie: 'calendar-days', aktualnosc: 'newspaper' };
+// PHP odfiltrowuje wygasłe wpisy i umieszcza przypięte na początku.
+const AKTUALNOSCI = window.TRESC.aktualnosci.slice(0, 3).map((a, i) => {
+  const promocja = a.typ === 'promocja';
+  const termin = promocja && a.dataDoOpis ? 'do ' + a.dataDoOpis : a.terminOpis;
+  if (i > 0) return { ...a, glowny: false, klasa: 'ak-side', termin };
+
+  const [dzien, miesiac, rok] = a.dataWydarzeniaOpis.split(' ');
+  return {
+    ...a,
+    glowny: true,
+    klasa: promocja ? 'ak-lead ak-poster' : 'ak-lead',
+    obraz: dzien ? null : a.okladka,
+    dzien, miesiac,
+    termin: dzien ? rok : termin,
+    link: promocja ? 'Sprawdź ofertę' : 'Czytaj więcej'
+  };
+});
 
 <?php readfile(__DIR__ . '/inc/terminy.js'); ?>
 
 class Component extends DCLogic {
   // "teraz" nie jest nigdzie czytane — służy wyłącznie za wyzwalacz przerysowania co minutę,
   // żeby renderVals policzył status otwarcia od nowa.
-  state = { pokazPasek: false, szeroki: true, menuOtwarte: false, kalendarzOtwarty: false, widgetLekarzaOtwarty: false, mapaWlaczona: false, fabMenuOtwarte: false, teraz: Date.now(), aktualnosciAktywny: 0 };
-  // Karuzela aktualności: co 6s przechodzi na kolejny wpis (fade w miejsce poprzedniego,
-  // realizowany czystym CSS - patrz .ak-featured-slide), zatrzymuje się pod kursorem.
-  ustawAktywnyWpis = (i) => this.setState({ aktualnosciAktywny: i });
-  zatrzymajKaruzele = () => { if (this.karuzelaTimer) { clearInterval(this.karuzelaTimer); this.karuzelaTimer = null; } };
-  wznowKaruzele = () => {
-    this.zatrzymajKaruzele();
-    const liczba = Math.min(3, AKTUALNOSCI.length);
-    if (liczba <= 1) return;
-    this.karuzelaTimer = setInterval(() => {
-      this.setState((s) => ({ aktualnosciAktywny: (s.aktualnosciAktywny + 1) % liczba }));
-    }, 10000);
-  };
+  state = { pokazPasek: false, szeroki: true, menuOtwarte: false, kalendarzOtwarty: false, widgetLekarzaOtwarty: false, mapaWlaczona: false, fabMenuOtwarte: false, teraz: Date.now() };
   aktualizuj = () => {
     const waski = window.innerWidth < 1120;
     const next = waski && window.scrollY > 420;
@@ -1089,7 +1117,6 @@ class Component extends DCLogic {
     window.addEventListener('resize', this.aktualizuj);
     window.addEventListener('keydown', this.obslugaKlawiszy);
     this.zegar = setInterval(() => this.setState({ teraz: Date.now() }), 60000);
-    this.wznowKaruzele();
     setTimeout(() => {
       const sekcja = document.getElementById('opinie');
       if (!sekcja) return;
@@ -1108,7 +1135,6 @@ class Component extends DCLogic {
     window.removeEventListener('resize', this.aktualizuj);
     window.removeEventListener('keydown', this.obslugaKlawiszy);
     if (this.zegar) clearInterval(this.zegar);
-    this.zatrzymajKaruzele();
     if (this.obserwatorOpinii) this.obserwatorOpinii.disconnect();
     document.body.style.overflow = '';
   }
@@ -1127,23 +1153,8 @@ class Component extends DCLogic {
         ...l,
         otworzKalendarzDlaNiego: (l.kalendarzZl || l.terminyCmk) ? (e) => this.otworzWidgetLekarza(e, l) : this.otworzKalendarz
       })),
-      // AKTUALNOSCI przychodzi z PHP juz znormalizowane i posortowane (patrz inc/aktualnosci.php).
-      // Karuzela: max 3 najnowsze, jeden aktywny slajd na raz (fade w miejsce poprzedniego -
-      // patrz .ak-featured-slide w CSS), reszta ulozona pod nim przez position:absolute.
       saAktualnosci: AKTUALNOSCI.length > 0,
-      aktualnosciTeaser: AKTUALNOSCI.slice(0, 3).map((a, i) => ({
-        ...a,
-        typTone: AK_TYP_TONE[a.typ] || 'neutral',
-        ikona: AK_TYP_IKONA[a.typ] || 'newspaper',
-        miniatura: a.zdjecia[0] || null,
-        aktywnaKlasa: i === this.state.aktualnosciAktywny ? 'ak-aktywny' : ''
-      })),
-      pokazKropki: Math.min(3, AKTUALNOSCI.length) > 1,
-      aktualnosciKropki: AKTUALNOSCI.slice(0, 3).map((a, i) => ({
-        etykieta: 'Pokaż: ' + a.tytul,
-        aktywnaKlasa: i === this.state.aktualnosciAktywny ? 'ak-aktywny' : '',
-        wybierz: () => { this.ustawAktywnyWpis(i); this.wznowKaruzele(); }
-      })),
+      aktualnosciTeaser: AKTUALNOSCI,
       pokazPasek: this.state.pokazPasek,
       szeroki: this.state.szeroki,
       menuOtwarte: this.state.menuOtwarte,
