@@ -1,9 +1,18 @@
-<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; $TRESC = cmk_tresc(); ?>
+<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; require_once __DIR__ . '/inc/seo.php'; $TRESC = cmk_tresc(); ?>
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php cmk_seo_head([
+  'tytul' => 'Cennik wizyt i USG — Centrum Medyczne Kasprzaka, Warszawa Wola',
+  'opis' => 'Ceny konsultacji specjalistycznych, badań USG i zabiegów w Centrum Medycznym Kasprzaka przy ul. Kasprzaka 31 w Warszawie.',
+  'sciezka' => 'cennik.php',
+  'schema' => [
+    cmk_schema_klinika($TRESC, ['cennik' => true]),
+    cmk_schema_okruszki([['Cennik', 'cennik.php']]),
+  ],
+]); ?>
 <link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
@@ -59,9 +68,6 @@
 </script>
 <x-dc>
 <helmet>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cennik — Centrum Medyczne Kasprzaka, Warszawa Wola</title>
-<meta name="description" content="Cennik konsultacji specjalistycznych i USG w Centrum Medycznym Kasprzaka przy ul. Kasprzaka 31 w Warszawie.">
 <?php cmk_zasoby_ui(); ?>
 <style>
   body { margin:0; background:var(--white); color:var(--text-body); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
@@ -105,6 +111,7 @@
 
         <h2 id="cennik-h" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Cennik usług</h2>
 
+        <?php cmk_ns_cennik($TRESC['cennik']); ?>
         <sc-for list="{{ cennik }}" as="kat" hint-placeholder-count="3">
           <div style="margin-bottom:36px;">
             <h3 style="margin:0 0 8px; font-family:var(--font-display); font-size:20px; font-weight:var(--weight-bold); color:var(--navy-900);">{{ kat.kategoria }}</h3>

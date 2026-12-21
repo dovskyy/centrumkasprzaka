@@ -1,15 +1,19 @@
 <?php
 // Polityka prywatnosci przeniesiona ze starej strony cmkasprzaka.pl i dopasowana do obecnego serwisu.
 // Uzywa x-dc tylko dla wspolnego naglowka (menu, kalendarz). Po dodaniu nowej uslugi zewnetrznej dopisz ja w sekcji o cookies.
-require_once __DIR__ . '/inc/uklad.php';
+require_once __DIR__ . '/inc/seo.php';
 ?>
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polityka prywatności — Centrum Medyczne Kasprzaka</title>
-<meta name="description" content="Polityka prywatności i informacje o plikach cookies serwisu Centrum Medycznego Kasprzaka.">
+<?php cmk_seo_head([
+  'tytul' => 'Polityka prywatności — Centrum Medyczne Kasprzaka',
+  'opis' => 'Polityka prywatności i informacje o plikach cookies serwisu Centrum Medycznego Kasprzaka.',
+  'sciezka' => 'polityka-prywatnosci.php',
+  'schema' => [cmk_schema_klinika(cmk_tresc()), cmk_schema_okruszki([['Polityka prywatności', 'polityka-prywatnosci.php']])],
+]); ?>
 <link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">

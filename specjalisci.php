@@ -1,9 +1,18 @@
-<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; $TRESC = cmk_tresc(); ?>
+<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; require_once __DIR__ . '/inc/seo.php'; $TRESC = cmk_tresc(); ?>
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php cmk_seo_head([
+  'tytul' => 'Lekarze specjaliści — Centrum Medyczne Kasprzaka, Warszawa Wola',
+  'opis' => 'Lekarze przyjmujący w Centrum Medycznym Kasprzaka przy ul. Kasprzaka 31 w Warszawie. Ginekologia, dermatologia, pediatria, kardiologia, ortopedia, USG dzieci i dorosłych.',
+  'sciezka' => 'specjalisci.php',
+  'schema' => [
+    cmk_schema_klinika($TRESC, ['lekarze' => true]),
+    cmk_schema_okruszki([['Specjaliści', 'specjalisci.php']]),
+  ],
+]); ?>
 <link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
@@ -60,9 +69,6 @@
 </script>
 <x-dc>
 <helmet>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Specjaliści — Centrum Medyczne Kasprzaka, Warszawa Wola</title>
-<meta name="description" content="Lekarze przyjmujący w Centrum Medycznym Kasprzaka przy ul. Kasprzaka 31 w Warszawie. Ginekologia, dermatologia, pediatria, kardiologia, USG dzieci i dorosłych.">
 <?php cmk_zasoby_ui(); ?>
 <style>
   body { margin:0; background:var(--white); color:var(--text-body); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
@@ -122,6 +128,7 @@
 
         <p aria-live="polite" style="margin:22px 0 26px; font-size:15px; color:var(--text-muted);">{{ podpisWyniku }}</p>
 
+        <?php cmk_ns_lekarze($TRESC['lekarze'], $TRESC['specjalizacje']); ?>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap:18px;">
           <sc-for list="{{ lekarzeWidoczni }}" as="l" hint-placeholder-count="6">
             <article style="height:100%; border-radius:var(--radius-card); overflow:hidden; background:var(--white); border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs); display:flex; flex-direction:column; transition:var(--transition-control);" style-hover="border-color:var(--blue-200); box-shadow:var(--shadow-md);">

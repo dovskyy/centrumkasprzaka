@@ -1,0 +1,13 @@
+# Centrum Medyczne Kasprzaka
+# Wszystkie roboty, w tym wyszukiwarki AI (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot,
+# Google-Extended), maja dostep do tresci - zeby strona mogla byc cytowana w odpowiedziach AI.
+# Staging i inne domeny nie trafiaja do indeksu dzieki <meta name="robots" content="noindex">
+# (patrz inc/seo.php), nie dzieki temu plikowi.
+
+User-agent: *
+Allow: /
+Disallow: /terminy.php
+Disallow: /*?podglad=
+Disallow: /*&podglad=
+
+Sitemap: https://cmkasprzaka.pl/sitemap.php

@@ -1,9 +1,15 @@
-<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; require_once __DIR__ . '/inc/ikony.php'; $TRESC = cmk_tresc(); ?>
+<?php require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; require_once __DIR__ . '/inc/ikony.php'; require_once __DIR__ . '/inc/seo.php'; $TRESC = cmk_tresc(); ?>
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php cmk_seo_head([
+  'tytul' => 'Centrum Medyczne Kasprzaka — przychodnia specjalistyczna i USG, Warszawa Wola',
+  'opis' => 'Centrum Medyczne przy ul. Kasprzaka 31 na Woli w Warszawie. Ginekolog, pediatra, kardiolog, ortopeda, dermatolog i USG bez skierowania. Umów wizytę online.',
+  'sciezka' => '',
+  'schema' => [cmk_schema_klinika($TRESC, ['lekarze' => true])],
+]); ?>
 <link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
@@ -60,8 +66,6 @@
 </script>
 <x-dc>
 <helmet>
-<title>Centrum Medyczne Kasprzaka — Twoja przychodnia na Woli w Warszawie</title>
-<meta name="description" content="Nowoczesne Centrum Medyczne przy ul. Kasprzaka 31 na Woli w Warszawie. Doświadczeni specjaliści, troskliwa opieka i diagnostyka USG bez skierowania. Umów wizytę online.">
 <?php cmk_zasoby_ui(); ?>
 <style>
   body { margin:0; background:var(--white); color:var(--text-body); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
@@ -666,6 +670,7 @@
             ?>
           </defs>
         </svg>
+        <?php cmk_ns_specjalizacje(array_values(array_filter($TRESC['specjalizacje'], fn($s) => !empty($s['naStronieGlownej'])))); ?>
         <div class="spec-grid" data-reveal>
           <sc-for list="{{ specjalizacje }}" as="s" hint-placeholder-count="3">
             <a href="specjalisci.php?spec={{ s.id }}" class="spec-card">
@@ -736,6 +741,7 @@
             <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
           </a>
         </div>
+        <?php cmk_ns_lekarze(array_values(array_filter($TRESC['lekarze'], fn($l) => !empty($l['naStronieGlownej']))), $TRESC['specjalizacje']); ?>
         <div class="zespol-siatka">
           <sc-for list="{{ lekarzeTeaser }}" as="l" hint-placeholder-count="4">
             <article class="zespol-karta">
@@ -783,6 +789,7 @@
             <p class="reviews-award">Wyróżnienie ZnanyLekarz „Najlepsza jakość” · 2025 i 2024</p>
           </div>
         </header>
+        <?php cmk_ns_opinie(cmk_opinie()); ?>
         <div class="reviews-panel">
           <p class="reviews-swipe" aria-hidden="true">Przesuń, aby przeczytać drugą opinię <span>→</span></p>
           <div id="reviews-grid" class="{{ klasaListyOpinii }}" role="region" aria-label="Wybrane opinie pacjentów" tabindex="0">
@@ -811,6 +818,7 @@
               <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
             </a>
           </div>
+          <?php cmk_ns_aktualnosci(array_slice($TRESC['aktualnosci'], 0, 3)); ?>
           <div class="ak-list">
             <sc-for list="{{ aktualnosciTeaser }}" as="a" hint-placeholder-count="3">
               <a href="{{ a.href }}" class="ak-card {{ a.klasa }}">
@@ -1009,6 +1017,7 @@ const AKTUALNOSCI = window.TRESC.aktualnosci.slice(0, 3).map((a, i) => {
 });
 
 <?php readfile(__DIR__ . '/inc/terminy.js'); ?>
+const OPINIE = <?= json_encode(cmk_opinie(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 <?php readfile(__DIR__ . '/inc/opinie.js'); ?>
 
 class Component extends DCLogic {

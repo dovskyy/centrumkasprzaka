@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php';
+require_once __DIR__ . '/inc/tresc.php'; require_once __DIR__ . '/inc/uklad.php'; require_once __DIR__ . '/inc/seo.php';
 $TRESC = cmk_tresc();
 
 // Strona renderuje sie po stronie klienta, wiec Google/scraper Facebooka widza tylko to,
@@ -13,18 +13,29 @@ if ($slug !== '') {
     if ($wpisPhp === null) http_response_code(404); // martwy link po wygasłej/usunietej promocji
 }
 
+$seoOpisListy = 'Aktualności, ogłoszenia i promocje Centrum Medycznego Kasprzaka przy ul. Kasprzaka 31 w Warszawie.';
 if ($wpisPhp !== null) {
-    $seoTytul = $wpisPhp['tytul'] . ' — Centrum Medyczne Kasprzaka';
-    $seoOpis = $wpisPhp['zajawka'] !== '' ? $wpisPhp['zajawka'] : 'Aktualności i ogłoszenia Centrum Medycznego Kasprzaka przy ul. Kasprzaka 31 w Warszawie.';
-    $seoObrazek = CMK_BAZOWY_URL . '/' . ($wpisPhp['okladka'] ?? 'uploads/assets-1786096163757-0x49.webp');
-    $seoTyp = 'article';
-    $seoUrl = CMK_BAZOWY_URL . '/aktualnosci.php?post=' . rawurlencode($wpisPhp['id']);
+    $seo = [
+        'tytul' => $wpisPhp['tytul'] . ' — Centrum Medyczne Kasprzaka',
+        'opis' => $wpisPhp['zajawka'] !== '' ? $wpisPhp['zajawka'] : $seoOpisListy,
+        'sciezka' => $wpisPhp['href'],
+        'typ' => 'article',
+        'obrazek' => $wpisPhp['okladka'] ?? CMK_OG_OBRAZEK,
+        'schema' => [
+            cmk_schema_klinika($TRESC),
+            cmk_schema_wpis($wpisPhp),
+            cmk_schema_okruszki([['Aktualności', 'aktualnosci.php'], [$wpisPhp['tytul'], $wpisPhp['href']]]),
+        ],
+    ];
 } else {
-    $seoTytul = 'Aktualności — Centrum Medyczne Kasprzaka, Warszawa Wola';
-    $seoOpis = 'Aktualności i ogłoszenia Centrum Medycznego Kasprzaka przy ul. Kasprzaka 31 w Warszawie.';
-    $seoObrazek = CMK_BAZOWY_URL . '/uploads/assets-1786096163757-0x49.webp';
-    $seoTyp = 'website';
-    $seoUrl = CMK_BAZOWY_URL . '/aktualnosci.php';
+    $seo = [
+        'tytul' => 'Aktualności — Centrum Medyczne Kasprzaka, Warszawa Wola',
+        'opis' => $seoOpisListy,
+        'sciezka' => 'aktualnosci.php',
+        // Nieistniejacy wpis (404) nie powinien trafic do indeksu.
+        'noindex' => $slug !== '',
+        'schema' => [cmk_schema_klinika($TRESC), cmk_schema_okruszki([['Aktualności', 'aktualnosci.php']])],
+    ];
 }
 ?>
 <!DOCTYPE html>
@@ -35,14 +46,7 @@ if ($wpisPhp !== null) {
 <link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
-<title><?= htmlspecialchars($seoTytul) ?></title>
-<meta name="description" content="<?= htmlspecialchars($seoOpis) ?>">
-<link rel="canonical" href="<?= htmlspecialchars($seoUrl) ?>">
-<meta property="og:type" content="<?= htmlspecialchars($seoTyp) ?>">
-<meta property="og:title" content="<?= htmlspecialchars($seoTytul) ?>">
-<meta property="og:description" content="<?= htmlspecialchars($seoOpis) ?>">
-<meta property="og:image" content="<?= htmlspecialchars($seoObrazek) ?>">
-<meta property="og:url" content="<?= htmlspecialchars($seoUrl) ?>">
+<?php cmk_seo_head($seo); ?>
 <script>window.TRESC = <?= json_encode($TRESC, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
 <script src="./support.js"></script>
 <?php cmk_nawigacja_js(); ?>
@@ -95,9 +99,6 @@ if ($wpisPhp !== null) {
 </script>
 <x-dc>
 <helmet>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aktualności — Centrum Medyczne Kasprzaka, Warszawa Wola</title>
-<meta name="description" content="Aktualności i ogłoszenia Centrum Medycznego Kasprzaka przy ul. Kasprzaka 31 w Warszawie.">
 <?php cmk_zasoby_ui(); ?>
 <style>
   body { margin:0; background:var(--white); color:var(--text-body); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
@@ -157,7 +158,7 @@ if ($wpisPhp !== null) {
           <sc-if value="{{ wpis }}">
             <a href="aktualnosci.php" style="color:rgba(255,255,255,.82); text-decoration:none;">Aktualności</a>
             <span aria-hidden="true">/</span>
-            <span style="color:var(--white);">{{ wpis.tytul }}</span>
+            <span style="color:var(--white);"><?= $wpisPhp ? cmk_h($wpisPhp['tytul']) : '{{ wpis.tytul }}' ?></span>
           </sc-if>
           <sc-if value="{{ !wpis }}">
             <span style="color:var(--white);">Aktualności</span>
@@ -165,7 +166,7 @@ if ($wpisPhp !== null) {
         </nav>
         <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--blue-200); margin-bottom:14px;">Co u nas słychać</div>
         <sc-if value="{{ wpis }}">
-          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;">{{ wpis.tytul }}</h1>
+          <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;"><?= $wpisPhp ? cmk_h($wpisPhp['tytul']) : '{{ wpis.tytul }}' ?></h1>
         </sc-if>
         <sc-if value="{{ !wpis }}">
           <h1 id="tytul" style="margin:0 0 18px; font-family:var(--font-display); font-size:var(--text-display-2); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-display); line-height:var(--leading-tight); color:var(--white); max-width:720px;">Aktualności</h1>
@@ -196,6 +197,7 @@ if ($wpisPhp !== null) {
             </div>
           </sc-if>
 
+          <?php if ($wpisPhp) cmk_ns_wpis($wpisPhp); ?>
           <sc-if value="{{ wpisMaTresc }}">
             <div id="wpis-tresc"></div>
           </sc-if>
@@ -241,6 +243,7 @@ if ($wpisPhp !== null) {
             <p style="margin:0; font-size:var(--text-body-size); color:var(--text-muted);">Brak wpisów w tej kategorii.</p>
           </sc-if>
 
+          <?php if (!$wpisPhp) cmk_ns_aktualnosci($TRESC['aktualnosci']); ?>
           <sc-if value="{{ pokazListe }}">
             <div style="display:flex; flex-direction:column; gap:18px;">
               <sc-for list="{{ aktualnosciWidoczne }}" as="a" hint-placeholder-count="3">
