@@ -1,0 +1,76 @@
+# Reczna synchronizacja tresci (uploads/ i data/*.json) z lokalnej kopii na serwer.
+# Zwykly deploy (deploy.yml) celowo pomija te katalogi, bo na serwerze edytuje je panel.
+#
+# Uruchomienie z lokalnego katalogu projektu (data/*.json nie ma w repo, wiec idzie w parametrze):
+#   gh workflow run sync-tresc.yml -f dane="$(tar czf - data/*.json | base64 -w0)"
+#
+# - uploads/ sa brane z repo (najpierw commit + push nowych zdjec); pliki istniejace tylko
+#   na serwerze (np. wgrane przez panel) zostaja - nic nie jest usuwane.
+# - data/*.json z parametru nadpisuja pliki na serwerze; wczesniej robiona jest kopia
+#   obecnych danych w data/_kopie/przed-sync-<data>.tar.gz.
+
+name: Sync tresci na serwer (uploads + data)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dane:
+        description: "data/*.json jako tar.gz w base64 (patrz komentarz w pliku)"
+        required: true
+        type: string
+
+concurrency:
+  group: "deploy"
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rozpakuj dane
+        env:
+          DANE: ${{ inputs.dane }}
+        run: |
+          mkdir -p /tmp/dane
+          printf '%s' "$DANE" | base64 -d | tar xzf - -C /tmp/dane
+          ls -la /tmp/dane/data
+          for f in /tmp/dane/data/*.json; do python3 -m json.tool "$f" > /dev/null || { echo "Niepoprawny JSON: $f"; exit 1; }; done
+
+      - name: Klucz SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${SSH_PORT:-22}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Kopia zapasowa danych na serwerze
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          REMOTE_PATH: ${{ secrets.REMOTE_PATH }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" \
+            "cd '${REMOTE_PATH%/}' && mkdir -p data/_kopie && tar czf data/_kopie/przed-sync-\$(date +%Y%m%d-%H%M%S).tar.gz data/*.json && ls -la data/_kopie | tail -3"
+
+      - name: Wyslij uploads/ i data/*.json
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          REMOTE_PATH: ${{ secrets.REMOTE_PATH }}
+        run: |
+          SSH="ssh -i $HOME/.ssh/id_deploy -p ${SSH_PORT:-22}"
+          rsync -avz -e "$SSH" ./uploads/ "$SSH_USER@$SSH_HOST:${REMOTE_PATH%/}/uploads/"
+          rsync -avz -e "$SSH" /tmp/dane/data/*.json "$SSH_USER@$SSH_HOST:${REMOTE_PATH%/}/data/"
+
+      - name: Sprzatanie
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
