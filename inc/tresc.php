@@ -28,6 +28,14 @@ function cmk_tresc() {
     return $tresc;
 }
 
+// Zdjecie PNG/JPG z wygenerowanym obok odpowiednikiem .webp (ta sama nazwa) jest podmieniane na WebP -
+// kilkanascie razy lzejszy. Dane w panelu moga dalej wskazywac na stary plik.
+function cmk_wersja_webp($sciezka) {
+    if (!is_string($sciezka) || !preg_match('/\.(png|jpe?g)$/i', $sciezka)) return $sciezka;
+    $webp = preg_replace('/\.(png|jpe?g)$/i', '.webp', $sciezka);
+    return is_file(__DIR__ . '/../' . $webp) ? $webp : $sciezka;
+}
+
 // Lekarz bez wgranego zdjecia (zdjecie: null w danych) dostaje domyslny placeholder
 // dobrany po polu "plec" - zeby karty na /specjalisci.php nigdy nie byly puste.
 function cmk_uzupelnij_zdjecie_lekarza($lekarz) {
@@ -36,6 +44,7 @@ function cmk_uzupelnij_zdjecie_lekarza($lekarz) {
             ? 'uploads/doctor-placeholder-male.png'
             : 'uploads/doctor-placeholder-female.png';
     }
+    $lekarz['zdjecie'] = cmk_wersja_webp($lekarz['zdjecie']);
     $zl = cmk_konfiguracja_zl($lekarz);
     $lekarz['kalendarzZl'] = $zl['widget'] ?? null;
     $lekarz['terminyCmk'] = !empty($zl['adres']);

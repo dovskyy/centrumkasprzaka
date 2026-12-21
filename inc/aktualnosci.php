@@ -38,7 +38,7 @@ function cmk_normalizuj_aktualnosci($lista) {
         if (!array_key_exists($typ, CMK_TYPY_AKTUALNOSCI)) $typ = 'aktualnosc';
         $r['typ'] = $typ;
         $r['typEtykieta'] = CMK_TYPY_AKTUALNOSCI[$typ];
-        $r['okladka'] = $r['zdjecia'][0] ?? ($typ === 'promocja' ? 'assets/promocja.png' : null);
+        $r['okladka'] = $r['zdjecia'][0] ?? ($typ === 'promocja' ? 'assets/promocja.webp' : null);
 
         $data = (string) ($rekord['data'] ?? '');
         $r['data'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $data) ? $data : '';
