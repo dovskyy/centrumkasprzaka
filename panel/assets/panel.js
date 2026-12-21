@@ -122,9 +122,15 @@
     document.querySelectorAll(kontenerSelektor).forEach(function (kontener) {
       var przeciagany = null;
 
-      function pokazPasekZmiany() {
+      var kolejnoscPoczatkowa = Array.from(kontener.querySelectorAll(elementSelektor));
+
+      // Pasek widoczny tylko gdy kolejnosc rozni sie od zapisanej (cofniecie ruchu go chowa).
+      function odswiezPasekZmiany() {
         var pasek = document.getElementById('pasek-kolejnosc');
-        if (pasek) pasek.hidden = false;
+        if (!pasek) return;
+        pasek.hidden = Array.from(kontener.querySelectorAll(elementSelektor)).every(function (el, i) {
+          return el === kolejnoscPoczatkowa[i];
+        });
       }
 
       kontener.addEventListener('dragstart', function (e) {
@@ -137,6 +143,8 @@
         var el = e.target.closest(elementSelektor);
         if (el) el.classList.remove('przeciagany');
         przeciagany = null;
+        // takze po upuszczeniu poza lista, gdzie 'drop' nie odpala
+        odswiezPasekZmiany();
       });
       kontener.addEventListener('dragover', function (e) {
         e.preventDefault();
@@ -150,7 +158,7 @@
       });
       kontener.addEventListener('drop', function (e) {
         e.preventDefault();
-        pokazPasekZmiany();
+        odswiezPasekZmiany();
         kontener.dispatchEvent(new CustomEvent('cmk:kolejnosc-zmieniona'));
       });
 
@@ -164,7 +172,7 @@
             kontener.insertBefore(el.nextElementSibling, el);
           }
           btn.focus();
-          pokazPasekZmiany();
+          odswiezPasekZmiany();
           kontener.dispatchEvent(new CustomEvent('cmk:kolejnosc-zmieniona'));
         });
       });
@@ -179,7 +187,6 @@
   if (paskZmiany) {
     var formularzListy = document.getElementById('formularz-lista');
     var kontenerListy = document.querySelector('[data-reorder-lista]');
-    document.addEventListener('cmk:kolejnosc-zmieniona', function () { paskZmiany.hidden = false; });
     var zapiszBtn = paskZmiany.querySelector('[data-zapisz-kolejnosc]');
     var cofnijBtn = paskZmiany.querySelector('[data-cofnij-kolejnosc]');
     if (zapiszBtn) zapiszBtn.addEventListener('click', function () {
