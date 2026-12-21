@@ -410,6 +410,7 @@
   .zespol-siatka { display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; margin-top:40px; }
   .zespol-siatka > article:nth-child(n+5) { display:none; }
   .zespol-karta {
+    display:flex; flex-direction:column;
     border-radius:var(--radius-card); overflow:hidden; background:var(--white);
     border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs);
     transition:border-color .22s ease, box-shadow .22s ease;
@@ -420,7 +421,7 @@
     .zespol-karta:hover { border-color:rgba(30,172,175,.45); box-shadow:var(--shadow-md); }
   }
   .zespol-imie { margin:0; font:var(--weight-bold) 19px/1.25 var(--font-display); color:var(--navy-900); }
-  .zespol-specjalizacja { margin:6px 0 0; font-size:14px; line-height:1.45; color:var(--navy-700); }
+  .zespol-specjalizacja { margin:6px 0 16px; font-size:14px; line-height:1.45; color:var(--navy-700); }
   @media (max-width:780px) {
     .zespol-siatka { grid-template-columns:1fr; max-width:420px; margin-left:auto; margin-right:auto; }
     .zespol-siatka > article:nth-child(n+4) { display:none; }
@@ -743,10 +744,10 @@
               <div class="zespol-foto">
                 <img src="{{ l.zdjecie }}" alt="{{ l.imie }}" style="display:block; width:100%; height:100%; object-fit:cover; object-position:center 15%;">
               </div>
-              <div style="padding:18px 20px 20px;">
+              <div style="flex:1; display:flex; flex-direction:column; padding:18px 20px 20px;">
                 <h3 class="zespol-imie">{{ l.imie }}</h3>
                 <p class="zespol-specjalizacja">{{ l.podtytul }}</p>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle);">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; padding-top:14px; border-top:1px solid var(--border-subtle);">
                   <span style="font-size:14px; color:var(--text-muted);">Terminy online</span>
                   <button type="button" onClick="{{ l.otworzKalendarzDlaNiego }}" style="background:var(--blue-100); color:var(--blue-700); font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:14px; padding:9px 16px; border-radius:var(--radius-control); border:none; cursor:pointer; white-space:nowrap;" style-hover="background:var(--blue-200);">Umów</button>
                 </div>
