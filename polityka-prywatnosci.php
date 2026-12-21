@@ -1,8 +1,7 @@
 <?php
 // Polityka prywatnosci przeniesiona ze starej strony cmkasprzaka.pl i dopasowana do obecnego serwisu.
-// Strona statyczna (bez x-dc i JS). Po dodaniu nowej uslugi zewnetrznej dopisz ja w sekcji o cookies.
+// Uzywa x-dc tylko dla wspolnego naglowka (menu, kalendarz). Po dodaniu nowej uslugi zewnetrznej dopisz ja w sekcji o cookies.
 require_once __DIR__ . '/inc/uklad.php';
-$tokeny = '_ds/cm-kasprzaka-design-system-10ef7737-e664-437d-a8ae-74af75e92b43/tokens/';
 ?>
 <!DOCTYPE html>
 <html lang="pl">
@@ -14,36 +13,39 @@ $tokeny = '_ds/cm-kasprzaka-design-system-10ef7737-e664-437d-a8ae-74af75e92b43/t
 <link rel="icon" type="image/png" sizes="32x32" href="uploads/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="uploads/favicon-192x192.png">
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500&display=swap" rel="stylesheet">
-<?php foreach (['fonts', 'colors', 'typography', 'spacing', 'radius', 'elevation', 'motion', 'base'] as $arkusz): ?>
-<link rel="stylesheet" href="<?= $tokeny . $arkusz ?>.css">
-<?php endforeach; ?>
+<script src="./support.js"></script>
+<?php cmk_nawigacja_js(); ?>
+<?php cmk_czcionki(); ?>
+<style>:root{--font-logo:"Oswald","Segoe UI",system-ui,sans-serif;}</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<?php cmk_zasoby_ui(); ?>
 <style>
-  :root{--font-logo:"Oswald","Segoe UI",system-ui,sans-serif;}
   body { margin:0; background:var(--white); color:var(--text-body); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
   a { color:var(--text-link); }
   a:hover { color:var(--text-link-hover); }
   *:focus-visible { outline:3px solid var(--blue-200); outline-offset:2px; }
 <?php cmk_uklad_css(); ?>
-  .polityka-glowa { border-bottom:1px solid var(--border-subtle); }
-  .polityka-glowa .cmk-container { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-block:17px; }
-  .polityka-marka { display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--navy-900) !important; font-family:var(--font-logo); text-transform:uppercase; font-size:16px; line-height:1.2; }
   .polityka { max-width:760px; margin:0 auto; padding:48px var(--gutter) 64px; line-height:1.65; overflow-wrap:anywhere; }
   .polityka h1 { font-family:var(--font-display); font-size:var(--text-h2); color:var(--navy-900); line-height:1.2; margin:0 0 28px; }
   .polityka h2 { font-family:var(--font-display); font-size:20px; color:var(--navy-900); margin:36px 0 12px; scroll-margin-top:16px; }
   .polityka li { margin-bottom:8px; }
+
+  @keyframes kalOverlayIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes kalCardIn { from { opacity:0; transform:translateY(22px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+  .kalendarz-overlay { animation:kalOverlayIn .22s ease both; }
+  .kalendarz-card { animation:kalCardIn .38s cubic-bezier(.16,1,.3,1) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .kalendarz-overlay, .kalendarz-card { animation:none; }
+  }
 </style>
-</head>
-<body>
-<header class="polityka-glowa">
-  <div class="cmk-container">
-    <a class="polityka-marka" href="index.php">
-      <img src="uploads/assets-1786096163757-0x49.webp" alt="" width="42" height="42">
-      <span>Centrum Medyczne<br>Kasprzaka</span>
-    </a>
-    <a href="index.php">← Strona główna</a>
-  </div>
-</header>
+</helmet>
+
+<div lang="pl" style="min-height:100vh; background:var(--white);">
+
+<?php cmk_naglowek('polityka'); ?>
 
 <main class="polityka">
   <h1>Polityka prywatności</h1>
@@ -108,5 +110,86 @@ $tokeny = '_ds/cm-kasprzaka-design-system-10ef7737-e664-437d-a8ae-74af75e92b43/t
 </main>
 
 <?php cmk_stopka('polityka'); ?>
+
+  <sc-if value="{{ kalendarzOtwarty }}" hint-placeholder-val="{{ false }}">
+    <div class="kalendarz-overlay" role="dialog" aria-modal="true" aria-labelledby="kalendarz-h" onClick="{{ zamknijKalendarz }}" style="position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(10,19,48,.6); backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%);">
+      <div class="kalendarz-card" onClick="{{ zatrzymaj }}" style="width:100%; max-width:560px; max-height:min(680px, 90vh); display:flex; flex-direction:column; background:var(--white); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); overflow:hidden; border-top:4px solid #00A99D;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px; border-bottom:1px solid var(--border-subtle);">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <img src="uploads/znany-lekarz.webp" alt="ZnanyLekarz.pl" style="width:32px; height:32px; border-radius:8px; flex-shrink:0; object-fit:contain;">
+            <h2 id="kalendarz-h" style="margin:0; font-family:var(--font-display); font-size:20px; font-weight:var(--weight-extrabold); color:var(--navy-900);">ZnanyLekarz.pl</h2>
+          </div>
+          <button type="button" onClick="{{ zamknijKalendarz }}" aria-label="Zamknij" style="flex-shrink:0; width:36px; height:36px; border-radius:var(--radius-pill); border:1px solid var(--border-subtle); background:var(--white); color:var(--navy-800); cursor:pointer; display:grid; place-items:center;" style-hover="background:#E6F5F3; color:#00A99D; border-color:#00A99D;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+          </button>
+        </div>
+        <div style="padding:24px; overflow-y:auto; min-height:320px;">
+          <a id="zl-widget-anchor" href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka" data-zl-widget-facility="centrum-medyczne-kasprzaka" rel="nofollow" data-placement="inline" data-zlw-type="facility-calendar-listing-with-saas-only">Umów wizytę</a>
+        </div>
+        <div style="padding:16px 24px 24px; border-top:1px solid var(--border-subtle); display:flex; justify-content:flex-end;">
+          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" variant="secondary" onClick="{{ zamknijKalendarz }}" hint-size="auto,46px">Zamknij</x-import>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { menuOtwarte: false, kalendarzOtwarty: false };
+
+  toggleMenu = () => this.setState({ menuOtwarte: !this.state.menuOtwarte });
+  closeMenu = () => this.setState({ menuOtwarte: false });
+
+  otworzKalendarz = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    document.body.style.overflow = 'hidden';
+    this.setState({ kalendarzOtwarty: true });
+    setTimeout(() => {
+      if (!document.getElementById('zl-widget-anchor')) return;
+      const stary = document.getElementById('zl-facility-widget');
+      if (stary) stary.remove();
+      const s = document.createElement('script');
+      s.id = 'zl-facility-widget';
+      s.src = 'https://www.znanylekarz.pl/platform/js/widget.js';
+      document.body.appendChild(s);
+    }, 0);
+  };
+  zamknijKalendarz = () => {
+    document.body.style.overflow = '';
+    this.setState({ kalendarzOtwarty: false });
+  };
+  otworzKalendarzZMenu = (e) => {
+    this.closeMenu();
+    this.otworzKalendarz(e);
+  };
+  zatrzymaj = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+
+  componentDidMount() {
+    this.obslugaKlawiszy = (e) => {
+      if (e.key === 'Escape' && this.state.kalendarzOtwarty) this.zamknijKalendarz();
+    };
+    window.addEventListener('keydown', this.obslugaKlawiszy);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('keydown', this.obslugaKlawiszy);
+    document.body.style.overflow = '';
+  }
+
+  renderVals() {
+    return {
+      menuOtwarte: this.state.menuOtwarte, toggleMenu: this.toggleMenu, closeMenu: this.closeMenu,
+      kalendarzOtwarty: this.state.kalendarzOtwarty,
+      otworzKalendarz: this.otworzKalendarz,
+      otworzKalendarzZMenu: this.otworzKalendarzZMenu,
+      zamknijKalendarz: this.zamknijKalendarz,
+      zatrzymaj: this.zatrzymaj
+    };
+  }
+}
+</script>
 </body>
 </html>

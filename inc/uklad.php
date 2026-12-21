@@ -31,6 +31,13 @@ function cmk_zasoby_ui(): void {
     echo '<script src="' . $url('_ds_bundle.js') . '"></script>' . PHP_EOL;
 }
 
+// Jeden zestaw wag dla wszystkich stron - napis przy logo w naglowku uzywa 200 i 400.
+function cmk_czcionki(): void { ?>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;400;500;700;800&display=swap" rel="stylesheet">
+<?php }
+
 function cmk_nawigacja_js(): void {
     $nawigacja = 'inc/nawigacja.js';
     $wersja = substr(hash_file('sha256', __DIR__ . '/nawigacja.js'), 0, 12);
