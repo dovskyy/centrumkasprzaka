@@ -74,24 +74,6 @@
 
 <?php cmk_uklad_css(); ?>
 
-  .hero-wave {
-    --wave-opacity:1;
-    position:absolute;
-    right:-36px;
-    bottom:16px;
-    width:680px;
-    height:240px;
-    background:linear-gradient(112deg, transparent 3%, rgba(30,172,175,.12) 36%, rgba(30,172,175,.38) 76%, transparent);
-    clip-path:path('M0 206 C118 220 145 185 214 121 C276 64 327 69 380 126 C433 184 479 171 531 98 C576 34 625 27 680 46 L680 65 C623 58 594 76 555 136 C505 213 436 222 365 154 C315 106 268 110 221 147 C151 203 89 238 0 220 Z');
-    transform-origin:bottom right;
-    opacity:var(--wave-opacity);
-    animation:heroWaveIn .95s cubic-bezier(.22,1,.36,1) both;
-  }
-  .intro-active .hero-wave { animation-play-state:paused; }
-  @keyframes heroWaveIn { from { opacity:0; translate:18px 8px; } to { opacity:var(--wave-opacity); translate:0 0; } }
-  @media (max-width:760px) {
-    .hero-wave { --wave-opacity:.72; right:-54px; bottom:35px; scale:.65; }
-  }
   .is-revealed { animation:sectionReveal .55s cubic-bezier(.22,1,.36,1) both; }
   @keyframes sectionReveal { from { opacity:.6; translate:0 12px; } to { opacity:1; translate:0 0; } }
 
@@ -466,7 +448,6 @@
         <div class="hero-bg-grad-x" style="position: absolute; inset: 0; background: linear-gradient(to right, #0e1a3c 0%, rgba(14,26,60,0.95) 25%, rgba(14,26,60,0.3) 60%, transparent 100%); pointer-events: none;"></div>
         <!-- Gradient od dołu do przyciemnienia sekcji -->
         <div class="hero-bg-grad-y" style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,26,60,0.9) 0%, rgba(14,26,60,0.3) 30%, transparent 100%); pointer-events: none;"></div>
-        <div class="hero-wave"></div>
       </div>
 
       <div style="position: relative; z-index: 1; max-width: var(--container-max); margin: 0 auto; padding: 72px var(--gutter) 0; display: flex; align-items: center; min-height: 540px;">
