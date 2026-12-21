@@ -28,8 +28,8 @@ function cmk_odczytaj_profil_zl(string $html, string $slug): array {
     @$dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NONET);
     $xpath = new DOMXPath($dom);
     $widget = $xpath->query('//booking-widget[@entity-type="doctor"]')->item(0);
-    $id = (int) $widget?->getAttribute('entity-id');
-    $adresy = json_decode($widget?->getAttribute(':addresses-extra-data') ?? '', true);
+    $id = $widget ? (int) $widget->getAttribute('entity-id') : 0;
+    $adresy = json_decode($widget ? $widget->getAttribute(':addresses-extra-data') : '', true);
     $nazwa = trim(preg_replace('/\s+/u', ' ', $xpath->evaluate('string(//h1//*[@data-id="profile-fullname-wrapper"])')));
     if (!$id || !$nazwa || !is_array($adresy) || !$adresy) {
         throw new RuntimeException('Nie udało się potwierdzić danych lekarza i jego adresów.');
