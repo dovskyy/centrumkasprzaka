@@ -247,7 +247,10 @@ function cmk_stopka(string $strona): void {
           © <?= date('Y') ?> Centrum Medyczne Kasprzaka Sp. z o.o. · NIP 5272935293 · REGON 387123910<br>
           Podmiot leczniczy wpisany do Rejestru Podmiotów Wykonujących Działalność Leczniczą prowadzonego przez Wojewodę Mazowieckiego.
         </div>
-        <a href="panel/">Panel</a>
+        <div style="display:flex; gap:20px; white-space:nowrap;">
+          <a href="polityka-prywatnosci.php">Polityka prywatności</a>
+          <a href="panel/">Panel</a>
+        </div>
       </div>
     </div>
   </footer>
