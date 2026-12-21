@@ -169,6 +169,7 @@ details.jak-to-dziala ol { margin: 0; padding-left: 20px; font-size: 14px; color
    z ukrywaniem, wiec przefiltrowane wiersze zostawaly widoczne mimo poprawnego licznika. */
 .wiersz-pozycji[hidden], .galeria-item[hidden], .pozycja-row[hidden], .stan-pusty[hidden] { display: none; }
 .wiersz-miniatura { width: 48px; height: 48px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--border-subtle); flex-shrink: 0; background: var(--grey-050); }
+.wiersz-miniatura--grafika { object-fit: contain; padding: 4px; background: var(--blue-050); }
 .wiersz-miniatura-brak { width: 48px; height: 48px; border-radius: var(--radius-sm); background: var(--grey-100); flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--grey-400); font-size: 18px; }
 .wiersz-tresc { min-width: 0; flex: 1; }
 .wiersz-tytul { display: block; font-family: var(--font-display); font-weight: var(--weight-semibold); color: var(--navy-900); font-size: 15px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

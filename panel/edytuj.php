@@ -409,7 +409,7 @@ if ($kolekcja !== 'cennik'):
                 <?php foreach ($flagi as $grupa => $wartosc): ?>data-filtr-<?= htmlspecialchars($grupa) ?>="<?= htmlspecialchars($wartosc) ?>" <?php endforeach; ?>>
                 <span class="uchwyt-przeciagania" aria-hidden="true">⠿</span>
                 <?php if ($miniatura): ?>
-                  <img src="../<?= htmlspecialchars($miniatura) ?>" alt="" class="wiersz-miniatura">
+                  <img src="../<?= htmlspecialchars($miniatura) ?>" alt="" class="wiersz-miniatura<?= strpos($miniatura, 'assets/promocje/') === 0 ? ' wiersz-miniatura--grafika' : '' ?>">
                 <?php else: ?>
                   <span class="wiersz-miniatura-brak" aria-hidden="true">—</span>
                 <?php endif; ?>

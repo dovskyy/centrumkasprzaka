@@ -83,7 +83,10 @@ $schematy = [
         'miniatura' => function ($it) {
             if (!empty($it['zdjecia'][0]) && is_string($it['zdjecia'][0])) return $it['zdjecia'][0];
             if (!empty($it['zdjecie']) && is_string($it['zdjecie'])) return $it['zdjecie'];
-            return null;
+            // Bez zdjecia: ta sama grafika co na stronie (patrz cmk_normalizuj_aktualnosci).
+            $grafika = cmk_grafika_wpisu($it['grafika'] ?? $it['grafikaPromocji'] ?? null);
+            $grafika ??= ($it['typ'] ?? '') === 'promocja' ? 'rabat' : null;
+            return $grafika !== null ? cmk_sciezka_grafiki_wpisu($grafika) : null;
         },
         'plakietki' => function ($it) {
             $b = [];
