@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
 <script>window.TRESC = <?= json_encode($TRESC, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
 <script src="./support.js"></script>
+<?php cmk_nawigacja_js(); ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;400;500;700;800&display=swap" rel="stylesheet">
@@ -28,6 +29,7 @@
 </style>
 <script>
 (function(){
+  if(window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try{
     var firstRun = !localStorage.getItem('cmkIntroSeenEver');
     if(firstRun) localStorage.setItem('cmkIntroSeenEver','1');
@@ -71,6 +73,27 @@
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 
 <?php cmk_uklad_css(); ?>
+
+  .hero-wave {
+    --wave-opacity:1;
+    position:absolute;
+    right:-36px;
+    bottom:16px;
+    width:680px;
+    height:240px;
+    background:linear-gradient(112deg, transparent 3%, rgba(30,172,175,.12) 36%, rgba(30,172,175,.38) 76%, transparent);
+    clip-path:path('M0 206 C118 220 145 185 214 121 C276 64 327 69 380 126 C433 184 479 171 531 98 C576 34 625 27 680 46 L680 65 C623 58 594 76 555 136 C505 213 436 222 365 154 C315 106 268 110 221 147 C151 203 89 238 0 220 Z');
+    transform-origin:bottom right;
+    opacity:var(--wave-opacity);
+    animation:heroWaveIn .95s cubic-bezier(.22,1,.36,1) both;
+  }
+  .intro-active .hero-wave { animation-play-state:paused; }
+  @keyframes heroWaveIn { from { opacity:0; translate:18px 8px; } to { opacity:var(--wave-opacity); translate:0 0; } }
+  @media (max-width:760px) {
+    .hero-wave { --wave-opacity:.72; right:-54px; bottom:35px; scale:.65; }
+  }
+  .is-revealed { animation:sectionReveal .55s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes sectionReveal { from { opacity:.6; translate:0 12px; } to { opacity:1; translate:0 0; } }
 
   .spec-header-wrap {
     display:flex;
@@ -309,14 +332,33 @@
      dodatkowo ukryta 4. karta - zostaja dokladnie 3.  */
   .zespol-siatka { display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; margin-top:40px; }
   .zespol-siatka > article:nth-child(n+5) { display:none; }
+  .zespol-karta {
+    border-radius:var(--radius-card); overflow:hidden; background:var(--white);
+    border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs);
+    transition:border-color .22s ease, box-shadow .22s ease;
+  }
+  .zespol-foto { height:230px; background:var(--gradient-wash); overflow:hidden; border-bottom:1px solid var(--border-subtle); }
+  .zespol-karta:focus-within { border-color:rgba(30,172,175,.45); box-shadow:var(--shadow-md); }
+  @media (hover:hover) and (pointer:fine) {
+    .zespol-karta:hover { border-color:rgba(30,172,175,.45); box-shadow:var(--shadow-md); }
+  }
+  .zespol-imie { margin:0; font:var(--weight-bold) 19px/1.25 var(--font-display); color:var(--navy-900); }
+  .zespol-specjalizacja { margin:6px 0 0; font-size:14px; line-height:1.45; color:var(--navy-700); }
   @media (max-width:780px) {
     .zespol-siatka { grid-template-columns:1fr; max-width:420px; margin-left:auto; margin-right:auto; }
     .zespol-siatka > article:nth-child(n+4) { display:none; }
   }
 
+  .sekcja-z-linkiem { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; }
+  .link-sekcji { display:inline-flex; align-items:center; gap:8px; min-height:44px; font:var(--weight-bold) 15px var(--font-display); }
+  .link-sekcji svg { flex-shrink:0; }
+  .sekcja-z-linkiem > .link-sekcji { flex-shrink:0; }
+  @media (max-width:760px) {
+    .sekcja-z-linkiem { flex-direction:column; align-items:flex-start; gap:4px; }
+  }
+
   /* Sekcja opinii */
-  .opinie-head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:24px; }
-  .opinie-oceny { display:flex; flex-wrap:wrap; gap:10px; }
+  .opinie-oceny { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
   .ocena-pigulka { display:flex; align-items:center; gap:10px; min-height:46px; padding:10px 16px; border-radius:var(--radius-pill); background:var(--white); border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs); text-decoration:none; color:var(--navy-900); transition:var(--transition-control); }
   .ocena-pigulka:hover { color:var(--navy-900); text-decoration:none; border-color:var(--blue-200); box-shadow:var(--shadow-sm); }
   @media (max-width:520px) { .mobile-hide-google-text { display:none !important; } }
@@ -329,7 +371,7 @@
     .reviews-grid::-webkit-scrollbar-track { background:rgba(14,26,60,.05); border-radius:10px; }
     .reviews-grid::-webkit-scrollbar-thumb { background:rgba(14,26,60,.15); border-radius:10px; }
     .reviews-grid > div { flex:0 0 90%; scroll-snap-align:center; min-width:240px; }
-    .swipe-indicator { display:flex; font-size:13px; color:var(--text-muted); align-items:center; justify-content:center; gap:6px; margin-bottom:-16px; }
+    .swipe-indicator { display:flex; font-size:13px; color:var(--text-muted); align-items:center; justify-content:center; gap:6px; }
   }
   /* Karta mapy — podgląd do kliknięcia, iframe dociąga się dopiero na żądanie */
   .mapa-karta { position:relative; height:340px; border-radius:var(--radius-photo); overflow:hidden; border:1px solid var(--border-subtle); background:var(--navy-050); }
@@ -424,6 +466,7 @@
             <img src="uploads/znany-lekarz.webp" alt="" width="14" height="14" style="width:14px; height:14px; border-radius:3px; object-fit:contain;">
             ZnanyLekarz
           </span>
+        <div class="hero-wave"></div>
           <span class="u-sr-only">Ocena 5,0 na 5 w serwisie ZnanyLekarz — otwiera się w nowej karcie</span>
         </a>
         <a class="hero-proof__item" href="specjalisci.php">
@@ -435,7 +478,7 @@
 
     <section id="specjalizacje" aria-labelledby="spec-h" style="background:var(--white);">
       <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-        <div class="spec-header-wrap">
+        <div class="spec-header-wrap" data-reveal>
           <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Wybierz specjalizację" lead="Poradnie dla dzieci i dorosłych oraz własna pracownia USG — wszystko pod jednym adresem." hint-size="100%,160px"></x-import>
           <div class="spec-slider-controls">
             <button type="button" class="spec-slider-btn spec-slider-btn--prev" aria-label="Poprzednie specjalizacje" onClick="{{ przewinSpecjalizacjeLewo }}">
@@ -466,7 +509,7 @@
             ?>
           </defs>
         </svg>
-        <div class="spec-grid">
+        <div class="spec-grid" data-reveal>
           <sc-for list="{{ specjalizacje }}" as="s" hint-placeholder-count="3">
             <a href="specjalisci.php?spec={{ s.id }}" class="spec-card">
               <svg class="spec-card__art" aria-hidden="true" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon-{{ s.ikona }}"></use></svg>
@@ -551,16 +594,22 @@
 
     <section id="zespol" aria-labelledby="zespol-h" style="background:var(--white);">
       <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-        <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Specjaliści" lead="Doświadczeni lekarze specjaliści i diagności. Rzetelna wiedza medyczna, precyzyjna diagnostyka i czas poświęcony każdemu pacjentowi." hint-size="100%,160px"></x-import>
+        <div class="sekcja-z-linkiem">
+          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Specjaliści" lead="Doświadczeni lekarze specjaliści i diagności. Rzetelna wiedza medyczna, precyzyjna diagnostyka i czas poświęcony każdemu pacjentowi." hint-size="100%,160px"></x-import>
+          <a class="link-sekcji" href="specjalisci.php">
+            Zobacz wszystkich specjalistów
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
+          </a>
+        </div>
         <div class="zespol-siatka">
           <sc-for list="{{ lekarzeTeaser }}" as="l" hint-placeholder-count="4">
-            <article style="border-radius:var(--radius-card); overflow:hidden; background:var(--white); border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs);">
-              <div style="height:230px; background:var(--gradient-wash); overflow:hidden; border-bottom:1px solid var(--border-subtle);">
+            <article class="zespol-karta">
+              <div class="zespol-foto">
                 <img src="{{ l.zdjecie }}" alt="{{ l.imie }}" style="display:block; width:100%; height:100%; object-fit:cover; object-position:center 15%;">
               </div>
               <div style="padding:18px 20px 20px;">
-                <h3 style="margin:0; font-family:var(--font-display); font-size:17px; font-weight:var(--weight-bold); color:var(--navy-900);">{{ l.imie }}</h3>
-                <p style="margin:2px 0 0; font-size:14.5px; color:var(--text-muted);">{{ l.podtytul }}</p>
+                <h3 class="zespol-imie">{{ l.imie }}</h3>
+                <p class="zespol-specjalizacja">{{ l.podtytul }}</p>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle);">
                   <span style="font-size:14px; color:var(--text-muted);">Terminy online</span>
                   <button type="button" onClick="{{ l.otworzKalendarzDlaNiego }}" style="background:var(--blue-100); color:var(--blue-700); font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:14px; padding:9px 16px; border-radius:var(--radius-control); border:none; cursor:pointer; white-space:nowrap;" style-hover="background:var(--blue-200);">Umów</button>
@@ -569,16 +618,21 @@
             </article>
           </sc-for>
         </div>
-        <div style="display:flex; justify-content:center; margin-top:32px; white-space:nowrap;">
-          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="specjalisci.php" variant="secondary" icon-after="chevron-right" hint-size="auto,46px">Zobacz wszystkich specjalistów</x-import>
-        </div>
       </div>
     </section>
 
     <section id="opinie" aria-labelledby="opinie-h" style="background:var(--surface-subtle);">
       <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-        <div class="opinie-head">
-          <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Co mówią nasi pacjenci" lead="Opinie naszych pacjentów są dla nas bardzo ważne — zależy nam, aby każdy czuł się bezpiecznie i pod dobrą opieką. Poniżej publikujemy autentyczne oceny z profilu placówki w serwisie ZnanyLekarz." hint-size="100%,160px"></x-import>
+        <div data-reveal>
+          <div class="sekcja-z-linkiem">
+            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Co mówią nasi pacjenci" lead="Opinie naszych pacjentów są dla nas bardzo ważne — zależy nam, aby każdy czuł się bezpiecznie i pod dobrą opieką. Poniżej publikujemy autentyczne oceny z profilu placówki w serwisie ZnanyLekarz." hint-size="100%,160px"></x-import>
+            <a id="zl-opinie-anchor" class="link-sekcji"
+               href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka"
+               target="_blank" rel="noopener noreferrer nofollow">
+              Zobacz opinie pacjentów
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
+            </a>
+          </div>
           <!-- TODO: potwierdzić ocenę i dopisać liczbę opinii ZnanyLekarz. -->
           <div class="opinie-oceny">
             <a class="ocena-pigulka" href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka" target="_blank" rel="noopener noreferrer">
@@ -612,7 +666,7 @@
         <!--
           Miejsce na oficjalny widget opinii ZnanyLekarz.
           Wygeneruj go w panelu: Mój profil → Kanały rezerwacji → Utwórz widget → widget z opiniami.
-          Z wygenerowanego snippetu przenieś WSZYSTKIE atrybuty data-zlw-* / data-zl-* naraz na poniższy <a>
+          Z wygenerowanego snippetu przenieś WSZYSTKIE atrybuty data-zlw-* / data-zl-* naraz na <a> w nagłówku sekcji
           (id="zl-opinie-anchor" musi zostać). Znacznika <script> nie wklejaj — dociąga go leniwie
           zamontujWidgetOpinii(), dopiero gdy sekcja wjedzie w viewport.
           UWAGA: nie dodawaj samego data-zl-widget-facility bez kompletu atrybutów (w tym data-zlw-type).
@@ -621,12 +675,12 @@
           wstrzykuje się także tutaj i deformuje ten przycisk. Dopóki brakuje kompletu atrybutów, ten <a>
           zostaje zwykłym linkiem-fallbackiem bez żadnego data-zl-*.
         -->
-        <div style="margin-top:40px; background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-card); box-shadow:var(--shadow-xs); padding:36px 28px; display:flex; flex-direction:column; align-items:center; gap:32px; overflow:hidden;">
+        <div style="margin-top:24px; background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-card); box-shadow:var(--shadow-xs); padding:36px 28px 20px; display:flex; flex-direction:column; align-items:center; gap:16px; overflow:hidden;">
           <div class="swipe-indicator">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8l4 4-4 4M7 16l-4-4 4-4M21 12H3"/></svg>
             Przesuń, aby zobaczyć więcej
           </div>
-          <div class="reviews-grid">
+          <div class="reviews-grid" data-reveal>
             
             <div style="background:var(--navy-050); border-radius:var(--radius-md); padding:24px; display:flex; flex-direction:column; gap:16px;">
               <div style="display:flex; justify-content:space-between; align-items:flex-start;">
@@ -693,16 +747,6 @@
                 27 czerwca 2026 • dr Anna Siniarska • konsultacja okulistyczna
               </div>
             </div>
-          </div>
-          
-          <div style="display:flex; justify-content:center; padding-top:12px;">
-            <a id="zl-opinie-anchor"
-               href="https://www.znanylekarz.pl/placowki/centrum-medyczne-kasprzaka"
-               target="_blank" rel="noopener noreferrer nofollow"
-               style="display:inline-flex; align-items:center; gap:9px; min-height:46px; padding:12px 22px; border-radius:var(--radius-control); background:var(--blue-600); color:var(--white); font-family:var(--font-display); font-weight:var(--weight-semibold); font-size:15px; text-decoration:none; transition:var(--transition-control);" style-hover="background:var(--blue-700); color:var(--white); text-decoration:none;">
-              Zobacz opinie pacjentów
-              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-            </a>
           </div>
         </div>
       </div>

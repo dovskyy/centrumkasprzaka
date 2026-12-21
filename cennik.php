@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="uploads/favicon-180x180.png">
 <script>window.TRESC = <?= json_encode($TRESC, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;</script>
 <script src="./support.js"></script>
+<?php cmk_nawigacja_js(); ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;500;700;800&display=swap" rel="stylesheet">
@@ -28,6 +29,7 @@
 </style>
 <script>
 (function(){
+  if(window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try{
     var firstRun = !localStorage.getItem('cmkIntroSeenEver');
     if(firstRun) localStorage.setItem('cmkIntroSeenEver','1');
@@ -100,7 +102,7 @@
       </div>
     </section>
 
-    <section aria-labelledby="cennik-h" style="background:var(--white);">
+    <section id="cenniki" aria-labelledby="cennik-h" style="background:var(--white);">
       <div style="max-width:800px; margin:0 auto; padding:56px var(--gutter) 32px;">
 
         <h2 id="cennik-h" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Cennik usług</h2>

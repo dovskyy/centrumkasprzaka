@@ -31,6 +31,12 @@ function cmk_zasoby_ui(): void {
     echo '<script src="' . $url('_ds_bundle.js') . '"></script>' . PHP_EOL;
 }
 
+function cmk_nawigacja_js(): void {
+    $nawigacja = 'inc/nawigacja.js';
+    $wersja = substr(hash_file('sha256', __DIR__ . '/nawigacja.js'), 0, 12);
+    echo '<script defer src="' . $nawigacja . '?v=' . $wersja . '"></script>' . PHP_EOL;
+}
+
 // Na stronie glownej kotwice sa lokalne (#kontakt), na podstronach prowadza do index.php#kontakt.
 function cmk_link_glowna(string $strona, string $kotwica): string {
     return ($strona === 'index' ? '' : 'index.php') . '#' . $kotwica;
@@ -41,8 +47,8 @@ function cmk_menu(string $strona): array {
     return [
         ['Specjalizacje', cmk_link_glowna($strona, 'specjalizacje'), false],
         ['Specjaliści', $strona === 'index' ? '#zespol' : ($strona === 'specjalisci' ? '#lista' : 'specjalisci.php'), $strona === 'specjalisci'],
-        ['Cennik', $strona === 'cennik' ? '#cenniki' : 'cennik.php', $strona === 'cennik'],
         ['Kontakt', cmk_link_glowna($strona, 'kontakt'), false],
+        ['Cennik', $strona === 'cennik' ? '#cenniki' : 'cennik.php', $strona === 'cennik'],
     ];
 }
 
@@ -63,10 +69,12 @@ function cmk_uklad_css(): void { ?>
     .footer-legal { flex-direction:column; gap:12px; }
   }
   .nav-toggle { display:none; align-items:center; justify-content:center; width:44px; height:44px; flex-shrink:0; border-radius:var(--radius-control); border:1px solid rgba(14,26,60,.14); background:transparent; color:var(--navy-900); cursor:pointer; flex-shrink:0; padding:0; }
-  .nav-toggle .icon-close { display:none; }
-  .nav-toggle[aria-expanded="true"] .icon-menu { display:none; }
-  .nav-toggle[aria-expanded="true"] .icon-close { display:block; }
-  .mobile-menu a:hover { background:var(--navy-050); }
+  .nav-toggle { transition:background .2s ease, border-color .2s ease; }
+  .nav-toggle[aria-expanded="true"] { background:rgba(30,172,175,.1); border-color:#1eacaf; }
+  .nav-toggle line { transform-box:fill-box; transform-origin:center; transition:transform .25s ease, opacity .2s ease; }
+  .nav-toggle[aria-expanded="true"] line:first-child { transform:translateY(5px) rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] line:nth-child(2) { opacity:0; transform:scaleX(.4); }
+  .nav-toggle[aria-expanded="true"] line:last-child { transform:translateY(-5px) rotate(-45deg); }
   /* Telefon w naglowku - tylko desktop (nav-cta znika ponizej 1121px). Zwykly tekst, nie link:
      z komputera rzadko da sie zadzwonic. Typografia jak pozycje menu, oddzielony kreska. */
   .nav-phone { display:inline-flex; align-items:center; gap:8px; height:24px; padding:0 14px 0 20px; margin-left:4px; border-left:1px solid rgba(14,26,60,.12); font-family:var(--font-display); font-size:15px; font-weight:var(--weight-semibold); letter-spacing:.01em; color:var(--navy-900); cursor:default; }
@@ -84,7 +92,20 @@ function cmk_uklad_css(): void { ?>
     color:var(--teal-600) !important;
     box-shadow:inset 0 0 0 2px var(--teal-500) !important;
   }
+  html:has(.site-header) { scroll-padding-top:90px; }
+  .site-header { position:sticky; top:0; z-index:50; }
+  .header-bar { position:relative; background:var(--white); border-bottom:1px solid var(--border-subtle); }
   .header-inner { display:flex; align-items:center; gap:16px; padding-block:17px; }
+  .nav-progress {
+    position:absolute;
+    inset:auto 0 0;
+    height:2px;
+    background:#1eacaf;
+    opacity:.6;
+    transform:scaleX(var(--scroll-progress, 0));
+    transform-origin:left;
+    pointer-events:none;
+  }
   .nav-call { display:none; }
   .cta-book-btn span[aria-hidden="true"] {
     transition:transform .12s ease-in, opacity .12s ease-in;
@@ -106,7 +127,7 @@ function cmk_uklad_css(): void { ?>
     to { transform:scale(1); }
   }
 
-  .nav-links a { position:relative; }
+  .nav-links, .nav-links a { position:relative; }
   .nav-links a::after {
     content:"";
     position:absolute;
@@ -118,8 +139,22 @@ function cmk_uklad_css(): void { ?>
     transform-origin:right;
     transition:transform .23s ease;
   }
-  .nav-links a:is(:hover,:focus-visible,[aria-current])::after { transform:scaleX(1); transform-origin:left; }
+  .nav-links a:not([aria-current]):is(:hover,:focus-visible)::after { transform:scaleX(1); transform-origin:left; }
   .nav-links a[aria-current] { background:transparent !important; }
+  .nav-links a[aria-current="location"] { color:var(--blue-700) !important; }
+  .nav-section-indicator {
+    position:absolute;
+    left:0;
+    top:0;
+    width:var(--indicator-width, 0px);
+    height:2px;
+    border-radius:2px;
+    background:#1eacaf;
+    opacity:var(--indicator-opacity, 0);
+    transform:translate(var(--indicator-x, 0px), var(--indicator-y, 0px));
+    transition:transform .25s cubic-bezier(.22,1,.36,1), width .25s cubic-bezier(.22,1,.36,1), opacity .18s ease;
+    pointer-events:none;
+  }
   @media (prefers-reduced-motion:reduce) {
     .nav-links a::after { transition:none; }
     .cta-book-btn span[aria-hidden="true"] { animation:none !important; }
@@ -127,15 +162,57 @@ function cmk_uklad_css(): void { ?>
   header :is(a,button):focus-visible { outline:3px solid var(--navy-600) !important; outline-offset:3px; }
   .nav-phone .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   @media (max-width:1120px) {
+    html:has(.site-header) { scroll-padding-top:78px; }
     .nav-links, .nav-cta { display:none !important; }
     .header-inner { gap:8px; padding-block:10px; }
     .nav-toggle { display:inline-flex; }
     .nav-call { margin-left:auto; display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; height:44px; color:var(--navy-900); font-weight:600; white-space:nowrap; }
     .nav-call svg { width:21px; height:21px; }
-    .mobile-menu { max-height:calc(100dvh - 72px); overflow:auto; }
+    .mobile-menu {
+      position:absolute;
+      inset:calc(100% + 8px) 12px auto;
+      display:grid;
+      grid-template-rows:0fr;
+      border:1px solid var(--border-subtle);
+      border-radius:var(--radius-card);
+      background:var(--white);
+      box-shadow:0 12px 30px rgba(14,26,60,.16);
+      opacity:0;
+      transform:translateY(-8px);
+      visibility:hidden;
+      transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1), transform .28s cubic-bezier(.22,1,.36,1), opacity .2s ease, visibility 0s .28s;
+    }
+    .header-bar:has(.nav-toggle[aria-expanded="true"]) + .mobile-menu {
+      grid-template-rows:1fr;
+      transform:translateY(0);
+      visibility:visible;
+      opacity:1;
+      transition-delay:0s;
+    }
+    .mobile-menu-content { min-height:0; max-height:calc(100dvh - 96px); overflow:auto; overscroll-behavior:contain; }
+    .mobile-menu-list { display:grid; gap:4px; padding:10px; }
+    .mobile-menu-list > a {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      min-height:48px; padding:10px 14px; border-radius:var(--radius-md);
+      color:var(--navy-900); font:var(--weight-semibold) 16px/1.35 var(--font-display);
+      text-decoration:none; transition:background .18s ease, color .18s ease;
+    }
+    .mobile-menu-list > a::after {
+      content:""; width:7px; height:7px; margin-right:3px;
+      border:solid currentColor; border-width:1.5px 1.5px 0 0;
+      transform:rotate(45deg); opacity:.5;
+    }
+    .mobile-menu-list > a:is(:hover,:focus-visible) { background:var(--navy-050); }
+    .mobile-menu-list > a[aria-current] { background:rgba(30,172,175,.1); color:var(--navy-900); }
+    .mobile-menu-booking { border-top:1px solid var(--border-subtle); padding-top:10px; margin-top:4px; }
+    .mobile-menu-list :is(a,button):focus-visible { outline-offset:-3px; }
   }
   @media (min-width:1121px) {
     .mobile-menu { display:none !important; }
+    .header-inner { transition:padding-block .25s cubic-bezier(.22,1,.36,1); }
+    .header-bar { transition:box-shadow .25s ease; }
+    .site-header.is-compact .header-inner { padding-block:8px; }
+    .site-header.is-compact .header-bar { box-shadow:var(--shadow-md); }
   }
   @media (max-width:520px) {
     .nav-call span { display:none; }
@@ -159,14 +236,13 @@ function cmk_naglowek(string $strona): void {
     $menu = cmk_menu($strona);
     $ikonaTelefonu = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
     $linkDesktop = 'padding:10px 12px; border-radius:var(--radius-control); font-family:var(--font-display); font-size:15px; text-decoration:none; white-space:nowrap;';
-    $linkMobile = 'padding:13px 14px; border-radius:var(--radius-md); font-family:var(--font-display); font-size:16px; text-decoration:none;';
     $nieaktywny = 'font-weight:var(--weight-medium); color:var(--navy-800);';
     $aktywny = 'font-weight:var(--weight-semibold); color:var(--blue-700); background:var(--blue-050);';
     $hover = 'color:var(--blue-700);';
 ?>
-  <header style="position:sticky; top:0; z-index:50;">
+  <header class="site-header">
 
-    <div style="background:var(--white); border-bottom:1px solid var(--border-subtle)">
+    <div class="header-bar">
       <div class="cmk-container header-inner">
         <a href="<?= $strona === 'index' ? '#' : 'index.php' ?>" style="display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--navy-900);">
           <img src="uploads/assets-1786096163757-0x49.webp" alt="" width="42" height="42" style="display:block; width:42px; height:42px; flex-shrink:0;">
@@ -178,6 +254,7 @@ function cmk_naglowek(string $strona): void {
 <?php else: ?>
           <a href="<?= $href ?>" style="<?= $linkDesktop ?> <?= $nieaktywny ?> transition:var(--transition-control);" style-hover="<?= $hover ?>"><?= $etykieta ?></a>
 <?php endif; endforeach; ?>
+          <span class="nav-section-indicator" aria-hidden="true"></span>
         </nav>
         <div class="nav-cta" style="margin-left:auto; display:flex; align-items:center; gap:10px; flex-shrink:0; white-space:nowrap;">
           <span class="nav-phone"><span class="sr-only">Rejestracja: </span><?= $ikonaTelefonu ?><?= CMK_TELEFON ?></span>
@@ -186,25 +263,25 @@ function cmk_naglowek(string $strona): void {
         <a class="nav-call" href="<?= CMK_TELEFON_HREF ?>" aria-label="Zadzwoń do rejestracji, <?= CMK_TELEFON ?>">
           <?= $ikonaTelefonu ?><span><?= CMK_TELEFON ?></span>
         </a>
-        <button type="button" class="nav-toggle" aria-label="Otwórz menu" aria-expanded="{{ menuOtwarte }}" onClick="{{ toggleMenu }}">
-          <svg class="icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
-          <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        <button type="button" class="nav-toggle" aria-label="Menu główne" aria-controls="mobile-menu" aria-expanded="{{ menuOtwarte }}" onClick="{{ toggleMenu }}">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
         </button>
       </div>
+      <div class="nav-progress" aria-hidden="true"></div>
     </div>
 
-    <sc-if value="{{ menuOtwarte }}" hint-placeholder-val="{{ false }}">
-      <div class="mobile-menu" style="border-top:1px solid rgba(14,26,60,.08); background:rgba(255,255,255,.98); backdrop-filter: blur(22px) saturate(180%);">
-        <div style="max-width:var(--container-max); margin:0 auto; padding:10px var(--gutter) 20px; display:flex; flex-direction:column; gap:2px;">
+    <nav id="mobile-menu" class="mobile-menu" aria-label="Główna" inert="">
+      <div class="mobile-menu-content">
+        <div class="mobile-menu-list">
 <?php foreach ($menu as [$etykieta, $href, $czyAktywna]): ?>
-          <a href="<?= $href ?>" onClick="{{ closeMenu }}" style="<?= $linkMobile ?> <?= $czyAktywna ? $aktywny : $nieaktywny ?>"><?= $etykieta ?></a>
+          <a href="<?= $href ?>"<?= $czyAktywna ? ' aria-current="page"' : '' ?> onClick="{{ closeMenu }}"><?= $etykieta ?></a>
 <?php endforeach; ?>
-          <div style="margin-top:10px;">
+          <div class="mobile-menu-booking">
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarzZMenu }}" icon="calendar-check" style="width:100%; justify-content:center;" hint-size="100%,46px">Umów wizytę</x-import>
           </div>
         </div>
       </div>
-    </sc-if>
+    </nav>
   </header>
 <?php }
 
