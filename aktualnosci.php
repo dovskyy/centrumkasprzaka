@@ -175,6 +175,18 @@ if ($wpisPhp !== null) {
     .miniatura { width:56px; height:56px; }
   }
 
+  /* Animacja jak w kaflach specjalizacji na stronie glownej (.spec-card w index.php). */
+  .ak-wpis {
+    display:block; padding:24px; border:1px solid var(--border-subtle); border-radius:var(--radius-card);
+    background:var(--surface-card); box-shadow:var(--shadow-xs); transition:var(--transition-control);
+  }
+  .ak-wpis:is(:hover,:focus-visible) { text-decoration:none; border-color:var(--blue-600); box-shadow:0 7px 14px rgba(14,26,60,.10); }
+  .miniatura--grafika { transition:transform .35s ease; }
+  @media (prefers-reduced-motion:no-preference) {
+    .ak-wpis:is(:hover,:focus-visible) { transform:translateY(-3px); }
+    .ak-wpis:is(:hover,:focus-visible) .miniatura--grafika { transform:rotate(-6deg) scale(1.07); }
+  }
+
   .ak-filtry { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:32px; }
   .ak-filtr { padding:9px 16px; border-radius:var(--radius-control); font-family:var(--font-display); font-size:14px; font-weight:var(--weight-medium); cursor:pointer; transition:var(--transition-control); }
 
@@ -290,8 +302,7 @@ if ($wpisPhp !== null) {
           <sc-if value="{{ pokazListe }}">
             <div style="display:flex; flex-direction:column; gap:18px;">
               <sc-for list="{{ aktualnosciWidoczne }}" as="a" hint-placeholder-count="3">
-                <a href="{{ a.href }}" style="text-decoration:none; display:block;">
-                  <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Card" interactive="{{ true }}">
+                <a href="{{ a.href }}" class="ak-wpis">
                     <div style="display:flex; gap:18px; align-items:flex-start;">
                       <sc-if value="{{ a.okladka }}">
                         <div style="position:relative; flex-shrink:0;">
@@ -310,7 +321,6 @@ if ($wpisPhp !== null) {
                         <p style="margin:0; font-size:14.5px; line-height:1.6; color:var(--text-muted);">{{ a.zajawka }}</p>
                       </div>
                     </div>
-                  </x-import>
                 </a>
               </sc-for>
             </div>
