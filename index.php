@@ -27,8 +27,16 @@
   @keyframes introLogoIn{0%{opacity:0;transform:scale(.72);}65%{opacity:1;transform:scale(1.08);}100%{opacity:1;transform:scale(1);}}
   @keyframes introRing{0%{opacity:.6;transform:scale(.3);}70%{opacity:0;transform:scale(1.7);}100%{opacity:0;transform:scale(1.7);}}
   @keyframes introTextIn{0%{opacity:0;transform:translateY(8px);}100%{opacity:1;transform:translateY(0);}}
-  @keyframes introOverlayOut{0%,62%{opacity:1;visibility:visible;pointer-events:auto;}93%{opacity:0;visibility:visible;pointer-events:none;}100%{opacity:0;visibility:hidden;pointer-events:none;}}
-  html.intro-active,html.intro-active body{overflow:hidden;}
+  @keyframes introOverlayOut{0%,62%{opacity:1;visibility:visible;pointer-events:auto;}100%{opacity:0;visibility:hidden;pointer-events:none;}}
+  @keyframes startHome { from { opacity:1; } to { opacity:1; } }
+  #intro-reveal::before {
+    content:"";
+    position:absolute;
+    animation:startHome calc(var(--intro-duration,3s) - 240ms) linear;
+  }
+  html{scrollbar-gutter:stable;}
+  html.intro-active{overflow:hidden;}
+  html:not(.intro-active) #intro-reveal{display:none;}
   @media (prefers-reduced-motion: reduce){#intro-reveal{display:none !important;}}
 </style>
 <script>
@@ -37,11 +45,12 @@
   try{
     var firstRun = !localStorage.getItem('cmkIntroSeenEver');
     if(firstRun) localStorage.setItem('cmkIntroSeenEver','1');
-    document.documentElement.style.setProperty("--intro-duration", (3 + (firstRun ? 0.5 : 0)) + "s");
+    document.documentElement.style.setProperty("--intro-duration", (firstRun ? 2.8 : 2.4) + "s");
   }catch(e){}
-  document.documentElement.classList.add('intro-active');
+  document.documentElement.classList.add('intro-active','intro-wait');
 })();
 </script>
+<script defer src="./inc/home.js?v=<?= substr(hash_file('sha256', __DIR__ . '/inc/home.js'), 0, 12) ?>"></script>
 <style><?php readfile(__DIR__ . '/inc/terminy.css'); ?></style>
 </head>
 <body>
@@ -54,14 +63,26 @@
 </div>
 <script>
 (function(){
-  var el = document.getElementById('intro-reveal');
-  if(!el) return;
-  if(!document.documentElement.classList.contains('intro-active')){ el.remove(); return; }
-  el.addEventListener('animationend', function(e){
-    if(e.target !== el) return;
-    document.documentElement.classList.remove('intro-active');
+  const el = document.getElementById('intro-reveal');
+  const root = document.documentElement;
+  if (!root.classList.contains('intro-active')) { el.remove(); return; }
+  function startHome() {
+    if (root.classList.contains('intro-wait')) {
+      root.classList.remove('intro-wait');
+      document.dispatchEvent(new Event('cmk:home-start'));
+    }
+  }
+  function finish(event) {
+    if (event && event.target !== el) return;
+    startHome();
+    if (event && event.animationName !== 'introOverlayOut') return;
+    clearTimeout(fallback);
+    root.classList.remove('intro-active');
     el.remove();
-  });
+  }
+  const fallback = setTimeout(finish, 3400);
+  el.addEventListener('animationend', finish);
+  el.addEventListener('animationcancel', finish);
 })();
 </script>
 <x-dc>
@@ -75,9 +96,6 @@
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 
 <?php cmk_uklad_css(); ?>
-
-  .is-revealed { animation:sectionReveal .55s cubic-bezier(.22,1,.36,1) both; }
-  @keyframes sectionReveal { from { opacity:.6; translate:0 12px; } to { opacity:1; translate:0 0; } }
 
   .spec-header-wrap {
     display:flex;
@@ -600,6 +618,7 @@
     .ak-date b { font-size:clamp(44px,12vw,70px); }
   }
 
+<?php readfile(__DIR__ . '/inc/home.css'); ?>
 </style>
 </helmet>
 
@@ -609,7 +628,7 @@
 
   <main id="tresc">
 
-    <section aria-labelledby="hero-h" style="position: relative; overflow: hidden; background: #0e1a3c; color: var(--white);">
+    <section class="home-hero" aria-labelledby="hero-h" style="position: relative; overflow: hidden; background: #0e1a3c; color: var(--white);">
       
       <!-- Tło ze zdjęciem po prawej stronie (zmniejszona skala) -->
       <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; background: #0e1a3c;">
@@ -645,7 +664,7 @@
 
     <section id="specjalizacje" aria-labelledby="spec-h" style="background:var(--white);">
       <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-        <div class="spec-header-wrap" data-reveal>
+        <div class="spec-header-wrap">
           <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Wybierz specjalizację" lead="Poradnie dla dzieci i dorosłych oraz własna pracownia USG — wszystko pod jednym adresem." hint-size="100%,160px"></x-import>
           <div class="spec-slider-controls">
             <button type="button" class="spec-slider-btn spec-slider-btn--prev" aria-label="Poprzednie specjalizacje" onClick="{{ przewinSpecjalizacjeLewo }}">
@@ -677,7 +696,7 @@
           </defs>
         </svg>
         <?php cmk_ns_specjalizacje(array_values(array_filter($TRESC['specjalizacje'], fn($s) => !empty($s['naStronieGlownej'])))); ?>
-        <div class="spec-grid" data-reveal>
+        <div class="spec-grid">
           <sc-for list="{{ specjalizacje }}" as="s" hint-placeholder-count="3">
             <a href="specjalisci.php?spec={{ s.id }}" class="spec-card">
               <svg class="spec-card__art" aria-hidden="true" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><use href="#icon-{{ s.ikona }}"></use></svg>
@@ -856,7 +875,7 @@
     <section id="kontakt" aria-labelledby="info-h" style="background:var(--white);">
       <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
         <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.SectionHeading" title="Praktyczne informacje" hint-size="100%,110px"></x-import>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-top:40px;">
+        <div class="contact-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap:18px; margin-top:40px;">
           <!-- TODO: potwierdzić adres. Tu jest 01-211, a readme design systemu podaje "lok. U7, 01-255". -->
           <div style="background:var(--white); border:1px solid var(--border-subtle); border-radius:var(--radius-card); box-shadow:var(--shadow-xs); padding:26px;">
             <div style="font-family:var(--font-display); font-size:var(--text-eyebrow); font-weight:var(--weight-bold); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--blue-600); margin-bottom:12px;">Adres</div>
@@ -904,9 +923,9 @@
       </div>
     </section>
 
-    <section aria-labelledby="cta-h" style="background:var(--surface-subtle);">
+    <section class="booking" aria-labelledby="cta-h" style="background:var(--surface-subtle);">
       <div style="max-width:var(--container-max); margin:0 auto; padding:var(--section-y) var(--gutter);">
-        <div style="background:var(--gradient-hero); border-radius:28px; color:var(--white); padding:56px 48px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:28px;">
+        <div class="booking-panel" style="background:var(--gradient-hero); border-radius:28px; color:var(--white); padding:56px 48px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:28px;">
           <div style="max-width:600px;">
             <h2 id="cta-h" style="margin:0 0 12px; font-family:var(--font-display); font-size:var(--text-h2); font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:var(--leading-heading); color:var(--white);">Wolne terminy widoczne online</h2>
             <p style="margin:0; font-size:var(--text-body-lg); line-height:var(--leading-body); color:rgba(255,255,255,.78);">Kalendarz wizyt prowadzimy w serwisie ZnanyLekarz. Można też umówić się telefonicznie w godzinach pracy recepcji.</p>

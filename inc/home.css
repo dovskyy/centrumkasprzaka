@@ -1,0 +1,46 @@
+.home-hero { padding-bottom:clamp(28px,5vw,76px); }
+#specjalizacje {
+  position:relative;
+  margin-top:clamp(-76px,-5vw,-28px);
+  border-radius:clamp(28px,5vw,76px) clamp(28px,5vw,76px) 0 0;
+}
+/* Keep the header footprint constant while its bar contracts. */
+@media (min-width:1121px) {
+  .site-header { padding-bottom:0; transition:padding-bottom .25s cubic-bezier(.22,1,.36,1); pointer-events:none; }
+  .site-header > * { pointer-events:auto; }
+  .site-header.is-compact { padding-bottom:18px; }
+}
+.booking-panel {
+  background:radial-gradient(ellipse at 68% 68%,#1eacaf55,transparent 55%),var(--gradient-hero) !important;
+}
+@media (min-width:781px) and (max-width:1000px) {
+  .zespol-siatka { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:800px) {
+  .booking-panel { padding:36px 24px !important; }
+  .booking-panel > div:last-child { width:100%; }
+  .booking-panel :is(button,a) { width:100%; white-space:normal; }
+}
+@keyframes homeFade { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:no-preference) {
+  .hero-copy { animation:homeFade .42s ease-out backwards; }
+  .intro-wait .hero-copy { animation-play-state:paused; }
+  [data-pending]:not(:focus-within) { opacity:0; transition:none; }
+  .zespol-foto img,.ak-img { transition:scale .8s cubic-bezier(.2,.7,.2,1); }
+  @media (hover:hover) {
+    .zespol-karta:hover img,.ak-card:hover .ak-img { scale:1.045; }
+  }
+  /* Native scroll timelines run without JS layout reads on each frame. */
+  @supports (animation-timeline:view()) {
+    .home-hero { view-timeline-name:--hero; }
+    .home-hero > div:first-child {
+      animation:heroDepth linear both;
+      animation-timeline:--hero;
+      animation-range:exit 0% exit 100%;
+    }
+    @keyframes heroDepth {
+      from { transform:translateY(0) scale(1); }
+      to { transform:translateY(8%) scale(1.09); }
+    }
+  }
+}
