@@ -160,7 +160,7 @@ details.jak-to-dziala ol { margin: 0; padding-left: 20px; font-size: 14px; color
 }
 .wiersz-pozycji.przeciagany { opacity: .4; }
 .wiersz-pozycji.strefa-upuszczenia { border-color: var(--blue-400); }
-.uchwyt-przeciagania { cursor: grab; color: var(--grey-400); flex-shrink: 0; width: 24px; text-align: center; touch-action: none; }
+.uchwyt-przeciagania { cursor: grab; color: var(--grey-400); flex-shrink: 0; width: 32px; line-height: 44px; text-align: center; touch-action: none; }
 .uchwyt-przeciagania--zablokowany { cursor: not-allowed; color: var(--grey-300); }
 .szukajka-info-kolejnosc { font-size: 12.5px; color: var(--text-muted); margin: -8px 0 var(--space-3); }
 
@@ -188,6 +188,8 @@ details.jak-to-dziala ol { margin: 0; padding-left: 20px; font-size: 14px; color
 
 .pasek-kolejnosc { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 45; background: var(--navy-900); color: var(--white); padding: 12px 18px; border-radius: var(--radius-pill); box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 14px; font-size: 14px; }
 .pasek-kolejnosc[hidden] { display: none; }
+/* Pasek publikacji zajmuje dol ekranu i bez tego zaslania pasek kolejnosci. */
+body:has(.pasek-publikacji) .pasek-kolejnosc { bottom: 96px; }
 .pasek-kolejnosc .btn--primary { background: var(--blue-500); }
 
 /* ---------- Stan pusty ---------- */
@@ -248,9 +250,9 @@ input[type=text], input[type=date], input[type=password], textarea, select {
 textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 .md-pole { min-height: 180px; }
 
-.pole-zwiniete { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
-.pole-zwiniete summary { cursor: pointer; font-size: 13.5px; font-weight: var(--weight-medium); color: var(--navy-800); }
-.pole-zwiniete-tresc { margin-top: var(--space-3); }
+.karta--zwijana > summary { cursor: pointer; }
+.karta--zwijana > summary h2 { display: inline; font-size: 16px; margin: 0; }
+.karta--zwijana[open] > summary { margin-bottom: var(--space-4); }
 
 .checkbox-rzad, .radio-opcja { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--navy-800); min-height: 44px; cursor: pointer; }
 .checkbox-rzad input, .radio-opcja input { width: auto; min-height: auto; }
@@ -270,6 +272,10 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
   padding: var(--space-4) var(--space-6); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;
   border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
+@media (max-width: 900px) { .stopka-formularza { margin-left: calc(var(--space-4) * -1); margin-right: calc(var(--space-4) * -1); padding: var(--space-3) var(--space-4); } }
+.karta .stopka-formularza { margin-left: calc(var(--space-6) * -1); margin-right: calc(var(--space-6) * -1); }
+/* W trakcie edycji pasek publikacji zaslanialby "Zapisz", a publikacja i tak pomija niezapisane zmiany. */
+body:has([data-formularz-glowny]) .pasek-publikacji { display: none; }
 .stopka-formularza-lewo { display: flex; gap: 10px; }
 
 /* ---------- Markdown toolbar ---------- */
@@ -289,9 +295,9 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 .dropzone {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   border: 1.5px dashed var(--border-default); border-radius: var(--radius-md); padding: var(--space-5);
-  cursor: pointer; background: var(--grey-050); text-align: center; margin-top: var(--space-2);
+  position: relative; cursor: pointer; background: var(--grey-050); text-align: center; margin-top: var(--space-2);
 }
-.dropzone:hover, .dropzone.przeciagane-nad { border-color: var(--blue-400); background: var(--blue-050); }
+.dropzone:hover, .dropzone:focus-within, .dropzone.przeciagane-nad { border-color: var(--blue-400); background: var(--blue-050); }
 .dropzone input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .dropzone-tekst { font-size: 13.5px; color: var(--text-muted); }
 .dropzone-podglad { display: flex; align-items: center; gap: 10px; }
@@ -300,12 +306,17 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 .zdjecie-podglad { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
 .zdjecie-podglad img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); }
 
-.galeria-lista { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: var(--space-2); }
+.galeria-rzad { display: flex; flex-wrap: wrap; gap: 10px; }
+.galeria-lista, .galeria-nowe { display: flex; flex-wrap: wrap; gap: 10px; }
+.galeria-lista:not(:has(.galeria-item)), .galeria-nowe:empty { display: none; }
 .galeria-item { position: relative; width: 100px; height: 100px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle); cursor: grab; }
 .galeria-item.przeciagany { opacity: .4; }
 .galeria-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.galeria-item-x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(14,26,60,.72); color: var(--white); cursor: pointer; font-size: 15px; line-height: 1; }
-.galeria-licznik { font-size: 12.5px; color: var(--text-muted); margin: 0; }
+.galeria-item-x { position: absolute; top: 4px; right: 4px; z-index: 1; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(14,26,60,.72); color: var(--white); cursor: pointer; font-size: 15px; line-height: 1; }
+.galeria-item--nowe { cursor: default; }
+.galeria-item--okladka { border: 2px solid var(--blue-600); }
+.galeria-item--okladka::after { content: 'Okładka'; position: absolute; left: 0; right: 0; bottom: 0; padding: 3px; background: var(--blue-600); color: var(--white); font-size: 11.5px; text-align: center; }
+.galeria-licznik { font-size: 12.5px; color: var(--text-muted); margin: 6px 0 0; }
 .dropzone--galeria { padding: var(--space-4); }
 
 /* ---------- Wybor specjalizacji ---------- */
@@ -329,18 +340,33 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 .ikona-item.wybrana { border-color: var(--action-primary); background: var(--blue-050); box-shadow: 0 0 0 1px var(--action-primary) inset; }
 .ikona-item--brak { width: auto; padding: 0 14px; font-size: 12.5px; color: var(--text-muted); }
 
-.grafiki-wpisu { min-width: 0; border: 0; padding: 0; }
-.grafiki-wpisu legend { padding: 0; font-size: 13.5px; font-weight: var(--weight-semibold); }
-.grafiki-wpisu-siatka { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 6px; }
-.grafiki-wpisu-opcja { position: relative; cursor: pointer; }
-.grafiki-wpisu-opcja span {
-  display: grid; justify-items: center; gap: 4px; padding: 7px 3px; border: 1px solid var(--border-default);
-  border-radius: var(--radius-md); background: var(--white); font-size: 11.5px; color: var(--navy-800);
+/* ---------- Obraz wpisu (aktualnosci) ---------- */
+
+.okladka-podglad { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3); margin-bottom: var(--space-5); background: var(--grey-050); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); font-size: 13px; color: var(--text-muted); }
+.okladka-podglad strong { display: block; font-size: 15px; color: var(--navy-900); }
+.okladka-ramka { width: 112px; height: 76px; flex-shrink: 0; border-radius: var(--radius-sm); overflow: hidden; background: var(--white); border: 1px solid var(--border-subtle); }
+.okladka-obraz { width: 100%; height: 100%; object-fit: cover; display: block; }
+.okladka-obraz--grafika { object-fit: contain; padding: 6px; }
+.okladka-obraz[hidden] { display: none; }
+
+.grafiki-wpisu { min-width: 0; margin: 0; border: 0; padding: 0; }
+.grafiki-wpisu legend { padding: 0; margin-bottom: 8px; font-size: 13.5px; font-weight: var(--weight-medium); color: var(--navy-800); }
+.grafiki-wpisu-siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--space-2); }
+.pole .grafiki-wpisu-opcja, .grafiki-wpisu-opcja { position: relative; margin: 0; cursor: pointer; }
+.grafiki-wpisu-kafel {
+  display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-md); background: var(--white); font-size: 13px; color: var(--navy-800); transition: var(--transition-control);
 }
-.grafiki-wpisu-opcja img { object-fit: contain; }
-.grafiki-wpisu-opcja:hover span { border-color: var(--blue-600); }
-.grafiki-wpisu-opcja input:checked + span { background: var(--blue-050); border-color: var(--blue-600); box-shadow: inset 0 0 0 1px var(--blue-600); }
-.grafiki-wpisu-opcja input:focus-visible + span { outline: 2px solid var(--blue-600); outline-offset: 2px; }
+.grafiki-wpisu-kafel img { object-fit: contain; }
+.grafiki-wpisu-brak { width: 56px; height: 56px; border: 2px dashed var(--border-default); border-radius: var(--radius-sm); }
+.grafiki-wpisu-opcja[hidden] { display: none; }
+.grafiki-wpisu-opcja:hover .grafiki-wpisu-kafel { border-color: var(--blue-200); }
+.grafiki-wpisu-opcja input:checked + .grafiki-wpisu-kafel { background: var(--blue-050); border-color: var(--blue-600); font-weight: var(--weight-semibold); }
+.grafiki-wpisu-opcja input:checked + .grafiki-wpisu-kafel::after {
+  content: '✓'; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--blue-600); color: var(--white); font-size: 13px; line-height: 1;
+}
+.grafiki-wpisu-opcja input:focus-visible + .grafiki-wpisu-kafel { outline: 2px solid var(--blue-600); outline-offset: 2px; }
 
 /* ---------- Cennik ---------- */
 

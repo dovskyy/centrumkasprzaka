@@ -4,7 +4,8 @@
 //
 // Klucze definicji pola: etykieta, pomoc (zdanie pod polem), typ, wymagane, opcje,
 // grupa (nazwa karty, do ktorej pole trafia), kolumna ('glowna'|'boczna'), placeholder,
-// zwiniete (pole w <details>).
+// zwiniete (karta zlozona z samych takich pol jest zwijana), tylkoDlaTypu (pole widoczne
+// tylko przy danym rodzaju wpisu).
 
 // Lista specjalizacji jako opcje do zaznaczenia przy lekarzu (relacja wiele-do-wielu).
 // Czytana zawsze z opublikowanej wersji - zmiana nazw specjalizacji w toku (draft) nie
@@ -104,13 +105,14 @@ $schematy = [
         'pola' => [
             'tytul'       => ['etykieta' => 'Tytuł', 'typ' => 'text', 'wymagane' => true, 'grupa' => 'Treść', 'kolumna' => 'glowna'],
             'tresc'       => ['etykieta' => 'Treść', 'typ' => 'markdown', 'grupa' => 'Treść', 'kolumna' => 'glowna', 'pomoc' => 'Pusta linia = nowy akapit. Można zostawić puste, jeśli wpis to samo zdjęcie.'],
-            'zdjecia'     => ['etykieta' => 'Zdjęcia i grafiki', 'typ' => 'galeria', 'grupa' => 'Treść', 'kolumna' => 'glowna', 'pomoc' => 'Pierwszy obraz jest okładką wpisu. Możesz dodać do 8 obrazów.'],
+            'zdjecia'     => ['etykieta' => 'Zdjęcia', 'typ' => 'obraz-wpisu', 'grupa' => 'Obraz wpisu', 'kolumna' => 'glowna'],
+            // Rysowana razem ze zdjeciami (typ obraz-wpisu); tu tylko po to, zeby sie zapisywala.
+            'grafika'     => ['etykieta' => 'Gotowa grafika', 'typ' => 'grafika-wpisu', 'grupa' => 'Obraz wpisu', 'kolumna' => 'glowna'],
             'typ'         => ['etykieta' => 'Rodzaj wpisu', 'typ' => 'wybor', 'opcje' => CMK_TYPY_AKTUALNOSCI, 'grupa' => 'Publikacja', 'kolumna' => 'boczna'],
             'data'        => ['etykieta' => 'Data wpisu', 'typ' => 'data', 'wymagane' => true, 'grupa' => 'Publikacja', 'kolumna' => 'boczna'],
-            'dataWydarzenia' => ['etykieta' => 'Data wydarzenia', 'typ' => 'data', 'grupa' => 'Publikacja', 'kolumna' => 'boczna', 'pomoc' => 'Opcjonalnie. Widoczna tylko dla wpisów typu „Wydarzenie”.'],
+            'dataWydarzenia' => ['etykieta' => 'Data wydarzenia', 'typ' => 'data', 'grupa' => 'Publikacja', 'kolumna' => 'boczna', 'tylkoDlaTypu' => 'wydarzenie', 'pomoc' => 'Opcjonalnie.'],
             'dataDo'      => ['etykieta' => 'Widoczne do', 'typ' => 'data', 'grupa' => 'Publikacja', 'kolumna' => 'boczna', 'pomoc' => 'Opcjonalnie — po tym dniu wpis sam zniknie ze strony.'],
             'przypiety'   => ['etykieta' => 'Przypnij na górze listy', 'typ' => 'checkbox', 'grupa' => 'Publikacja', 'kolumna' => 'boczna'],
-            'grafika'     => ['etykieta' => 'Grafika wpisu', 'typ' => 'grafika-wpisu', 'grupa' => 'Publikacja', 'kolumna' => 'boczna', 'pomoc' => 'Dodane zdjęcie ma pierwszeństwo. Przy ustawieniu domyślnym promocja używa grafiki Rabat, a pozostałe wpisy pokazują się bez grafiki.'],
             'ctaEtykieta' => ['etykieta' => 'Napis na przycisku', 'typ' => 'text', 'grupa' => 'Przycisk (opcjonalnie)', 'kolumna' => 'boczna', 'placeholder' => 'np. „Umów badanie”', 'zwiniete' => true],
             'ctaUrl'      => ['etykieta' => 'Adres przycisku', 'typ' => 'text', 'grupa' => 'Przycisk (opcjonalnie)', 'kolumna' => 'boczna', 'placeholder' => 'https://…, tel:… albo mailto:…', 'zwiniete' => true],
         ],

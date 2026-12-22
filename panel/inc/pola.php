@@ -9,10 +9,11 @@ function cmk_pole($klucz, array $def, array $rekord, array $bledy) {
         cmk_pole_checkbox($klucz, $def, $rekord);
         return;
     }
-    if ($typ === 'grafika-wpisu') {
-        cmk_pole_grafika_wpisu($klucz, $def, $rekord);
+    if ($typ === 'obraz-wpisu') {
+        cmk_pole_obraz_wpisu($klucz, $rekord, $bledy[$klucz] ?? null);
         return;
     }
+    if ($typ === 'grafika-wpisu') return; // czesc pola obraz-wpisu
 
     $idOpisu = $klucz . '-pomoc';
     $idBledu = $klucz . '-blad';
@@ -29,24 +30,17 @@ function cmk_pole($klucz, array $def, array $rekord, array $bledy) {
             case 'wybor': cmk_pole_wybor($klucz, $def, $rekord, $opisIds); break;
             case 'radio': cmk_pole_radio($klucz, $def, $rekord); break;
             case 'data': cmk_pole_data($klucz, $def, $rekord, $opisIds); break;
-            case 'galeria': cmk_pole_galeria($klucz, $def, $rekord); break;
             case 'multi-wybor': cmk_pole_multi_wybor($klucz, $def, $rekord); break;
             case 'ikona-picker': cmk_pole_ikona_picker($klucz, $def, $rekord); break;
             case 'zdjecie': cmk_pole_zdjecie($klucz, $def, $rekord); break;
         }
     };
 
-    $otwarcieDetails = !empty($def['zwiniete']);
-    if ($otwarcieDetails) {
-        echo '<details class="pole-zwiniete"><summary>' . htmlspecialchars($def['etykieta']) . '</summary><div class="pole-zwiniete-tresc">';
-    }
-
-    echo '<div class="pole' . ($blad ? ' pole--blad' : '') . '">';
-    if (!$otwarcieDetails) {
-        echo '<label for="' . htmlspecialchars($klucz) . '">' . htmlspecialchars($def['etykieta'])
-            . (!empty($def['wymagane']) ? ' <span class="pole-wymagane" aria-hidden="true">*</span>' : '')
-            . '</label>';
-    }
+    echo '<div class="pole' . ($blad ? ' pole--blad' : '') . '"'
+        . (!empty($def['tylkoDlaTypu']) ? ' data-tylko-dla-typu="' . htmlspecialchars($def['tylkoDlaTypu']) . '"' : '') . '>';
+    echo '<label for="' . htmlspecialchars($klucz) . '">' . htmlspecialchars($def['etykieta'])
+        . (!empty($def['wymagane']) ? ' <span class="pole-wymagane" aria-hidden="true">*</span>' : '')
+        . '</label>';
     if (!empty($def['pomoc'])) {
         echo '<p class="pole-pomoc" id="' . $idOpisu . '">' . htmlspecialchars($def['pomoc']) . '</p>';
     }
@@ -55,10 +49,6 @@ function cmk_pole($klucz, array $def, array $rekord, array $bledy) {
         echo '<p class="pole-blad-tekst" id="' . $idBledu . '" role="alert">' . htmlspecialchars($blad) . '</p>';
     }
     echo '</div>';
-
-    if ($otwarcieDetails) {
-        echo '</div></details>';
-    }
 }
 
 function cmk_atrybuty_opisu($opisIds) {
@@ -171,28 +161,64 @@ function cmk_pole_ikona_picker($klucz, $def, $rekord) {
     echo '</div>';
 }
 
-function cmk_pole_grafika_wpisu($klucz, $def, $rekord) {
-    $wybrana = cmk_grafika_wpisu($rekord[$klucz] ?? $rekord['grafikaPromocji'] ?? null);
-    $nazwa = htmlspecialchars($klucz);
+// Zdjecia i gotowa grafika w jednym miejscu, bo decyduja o tym samym: co widac na okladce wpisu.
+// Stan (okladka, licznik, ukrycie grafik przy zdjeciach) prowadzi panel.js.
+function cmk_pole_obraz_wpisu($klucz, $rekord, $blad) {
+    $wybrana = cmk_grafika_wpisu($rekord['grafika'] ?? $rekord['grafikaPromocji'] ?? null);
+    $zdjecia = $rekord[$klucz] ?? (!empty($rekord['zdjecie']) ? [$rekord['zdjecie']] : []);
     ?>
-    <fieldset class="pole grafiki-wpisu" aria-describedby="<?= $nazwa ?>-pomoc">
-      <legend><?= htmlspecialchars($def['etykieta']) ?></legend>
-      <p class="pole-pomoc" id="<?= $nazwa ?>-pomoc"><?= htmlspecialchars($def['pomoc']) ?></p>
-      <label class="radio-opcja">
-        <input type="radio" name="<?= $nazwa ?>" value="" <?= $wybrana === null ? 'checked' : '' ?>> Ustawienie domyślne
-      </label>
-      <div class="grafiki-wpisu-siatka">
-        <?php foreach (CMK_GRAFIKI_WPISOW as $id => $etykieta): ?>
-          <label class="grafiki-wpisu-opcja">
-            <input type="radio" name="<?= $nazwa ?>" value="<?= htmlspecialchars($id) ?>" class="sr-only" <?= $id === $wybrana ? 'checked' : '' ?>>
-            <span>
-              <img src="../<?= htmlspecialchars(cmk_sciezka_grafiki_wpisu($id)) ?>" width="52" height="52" alt="">
-              <?= htmlspecialchars($etykieta) ?>
+    <div class="obraz-wpisu" id="<?= htmlspecialchars($klucz) ?>" data-obraz-wpisu>
+      <div class="okladka-podglad" aria-live="polite">
+        <span class="okladka-ramka"><img src="" alt="" class="okladka-obraz" data-okladka-obraz hidden></span>
+        <span>Okładka na stronie:<strong data-okladka-opis></strong></span>
+      </div>
+
+      <div class="pole<?= $blad ? ' pole--blad' : '' ?>">
+        <span class="pole-etykieta">Twoje zdjęcia</span>
+        <div class="galeria-rzad">
+          <div class="galeria-lista">
+            <?php foreach ((array) $zdjecia as $sciezka): if (!is_string($sciezka) || $sciezka === '') continue; ?>
+              <div class="galeria-item" draggable="true">
+                <img src="../<?= htmlspecialchars($sciezka) ?>" alt="" draggable="false">
+                <input type="hidden" name="zdjecia_istniejace[]" value="<?= htmlspecialchars($sciezka) ?>">
+                <button type="button" class="galeria-item-x" data-galeria-usun aria-label="Usuń zdjęcie">&times;</button>
+              </div>
+            <?php endforeach; ?>
+          </div>
+          <div class="galeria-nowe" data-galeria-nowe></div>
+        </div>
+        <label class="dropzone dropzone--galeria" data-dropzone-galeria>
+          <input type="file" name="zdjecia_nowe[]" multiple accept="image/jpeg,image/png,image/webp">
+          <span class="dropzone-tekst">Przeciągnij zdjęcia albo kliknij, żeby wybrać</span>
+        </label>
+        <p class="galeria-licznik" data-galeria-licznik></p>
+        <p class="pole-blad-tekst" data-galeria-uwaga role="alert" hidden></p>
+        <?php if ($blad): ?><p class="pole-blad-tekst" role="alert"><?= htmlspecialchars($blad) ?></p><?php endif; ?>
+      </div>
+
+      <fieldset class="pole grafiki-wpisu" data-grafiki>
+        <legend>Nie masz zdjęcia? Wybierz gotową grafikę</legend>
+        <div class="grafiki-wpisu-siatka">
+          <label class="grafiki-wpisu-opcja" data-grafika-domyslna>
+            <input type="radio" name="grafika" value="" class="sr-only" <?= $wybrana === null ? 'checked' : '' ?>>
+            <span class="grafiki-wpisu-kafel">
+              <span class="grafiki-wpisu-brak" aria-hidden="true"></span>
+              <span data-nazwa>Bez grafiki</span>
             </span>
           </label>
-        <?php endforeach; ?>
-      </div>
-    </fieldset>
+          <?php foreach (CMK_GRAFIKI_WPISOW as $id => $etykieta): ?>
+            <label class="grafiki-wpisu-opcja">
+              <input type="radio" name="grafika" value="<?= htmlspecialchars($id) ?>" class="sr-only" <?= $id === $wybrana ? 'checked' : '' ?>>
+              <span class="grafiki-wpisu-kafel">
+                <img src="../<?= htmlspecialchars(cmk_sciezka_grafiki_wpisu($id)) ?>" width="56" height="56" alt="">
+                <span data-nazwa><?= htmlspecialchars($etykieta) ?></span>
+              </span>
+            </label>
+          <?php endforeach; ?>
+        </div>
+      </fieldset>
+      <p class="pole-pomoc" data-grafiki-pominiete hidden>Wpis ma zdjęcie, więc gotowa grafika nie jest potrzebna. Usuń zdjęcia, żeby ją wybrać.</p>
+    </div>
     <?php
 }
 
@@ -208,22 +234,4 @@ function cmk_pole_zdjecie($klucz, $def, $rekord) {
         . '<span class="dropzone-tekst">Przeciągnij zdjęcie albo kliknij, żeby wybrać</span>'
         . '<span class="dropzone-podglad" data-dropzone-podglad hidden></span>'
         . '</label>';
-}
-
-function cmk_pole_galeria($klucz, $def, $rekord) {
-    echo '<div class="galeria-lista" data-klucz="' . htmlspecialchars($klucz) . '">';
-    foreach ((array) ($rekord[$klucz] ?? []) as $sciezka) {
-        if (!is_string($sciezka) || $sciezka === '') continue;
-        echo '<div class="galeria-item" draggable="true">'
-            . '<img src="../' . htmlspecialchars($sciezka) . '" alt="">'
-            . '<input type="hidden" name="zdjecia_istniejace[]" value="' . htmlspecialchars($sciezka) . '">'
-            . '<button type="button" class="galeria-item-x" data-galeria-usun title="Usuń">&times;</button>'
-            . '</div>';
-    }
-    echo '</div>';
-    echo '<label class="dropzone dropzone--galeria" data-dropzone-galeria="' . htmlspecialchars($klucz) . '">'
-        . '<input type="file" name="zdjecia_nowe[]" multiple accept="image/jpeg,image/png,image/webp">'
-        . '<span class="dropzone-tekst">Przeciągnij zdjęcia albo kliknij, żeby wybrać</span>'
-        . '</label>';
-    echo '<p class="galeria-licznik" data-galeria-licznik="' . htmlspecialchars($klucz) . '"></p>';
 }

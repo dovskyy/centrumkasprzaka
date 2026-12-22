@@ -47,6 +47,12 @@ function cmk_panel_stan_kolekcji() {
     return $wynik;
 }
 
+// Adres pliku z panel/assets/ z data zmiany w parametrze. Bez niej przegladarka po wdrozeniu
+// trzyma stary CSS/JS: pasek "Kolejność zmieniona" wisial stale, a wybrana grafika sie nie zaznaczala.
+function cmk_panel_zasob($plik) {
+    return 'assets/' . $plik . '?v=' . (int) @filemtime(__DIR__ . '/../assets/' . $plik);
+}
+
 // $opcje: tytul, sekcja (klucz aktywnej nawigacji), okruszki ([etykieta => href|null]),
 // akcja_glowna (HTML gotowego przycisku), bez_powloki (true = tylko strona logowania).
 function cmk_panel_naglowek(array $opcje) {
@@ -61,7 +67,7 @@ function cmk_panel_naglowek(array $opcje) {
 <meta name="robots" content="noindex, nofollow">
 <title>Panel — <?= htmlspecialchars($tytul) ?></title>
 <link rel="stylesheet" href="../_ds/cm-kasprzaka-design-system-10ef7737-e664-437d-a8ae-74af75e92b43/styles.css">
-<link rel="stylesheet" href="assets/panel.css">
+<link rel="stylesheet" href="<?= cmk_panel_zasob('panel.css') ?>">
 </head>
 <body class="<?= $bezPowloki ? 'panel-bez-powloki' : '' ?>">
 <?php if ($bezPowloki): ?>
@@ -200,7 +206,7 @@ function cmk_panel_stopka(array $opcje = []) {
         <?php endif;
     }
     ?>
-<script src="assets/panel.js"></script>
+<script src="<?= cmk_panel_zasob('panel.js') ?>"></script>
 </body>
 </html>
 <?php

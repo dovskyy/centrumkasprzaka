@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['C
                 $rekord[$klucz] = $wartosc;
                 continue;
             }
-            if ($def['typ'] === 'galeria') {
+            if ($def['typ'] === 'obraz-wpisu') {
                 $istniejace = $_POST['zdjecia_istniejace'] ?? [];
                 $usunSet = $_POST['zdjecia_usun'] ?? [];
                 $zachowane = [];
@@ -209,7 +209,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['C
         if ($podana === $oczekiwane) {
             $przestawione = [];
             foreach (array_map('intval', $nowaKolejnosc) as $i) $przestawione[] = $dane[$i];
-            cmk_zapisz_draft($sciezkaDraft, $przestawione);
+            // Ta sama kolejnosc nie tworzy wersji roboczej "do opublikowania".
+            if ($przestawione !== $dane) cmk_zapisz_draft($sciezkaDraft, $przestawione);
         }
         header('Location: edytuj.php?kolekcja=' . urlencode($kolekcja) . '&ok=kolejnosc');
         exit;
@@ -267,6 +268,9 @@ $edytowanyRekord = $rekordFormularza !== null
     : (($edytowanaPoz !== null && $edytowanaPoz !== 'nowy' && isset($dane[(int) $edytowanaPoz]))
         ? $dane[(int) $edytowanaPoz]
         : []);
+if ($kolekcja === 'aktualnosci' && $rekordFormularza === null && $edytowanaPoz === 'nowy') {
+    $edytowanyRekord['data'] = (new DateTime('now', new DateTimeZone('Europe/Warsaw')))->format('Y-m-d');
+}
 
 $etykietaListy = $schematy[$kolekcja]['etykieta_listy'] ?? 'Cennik';
 $etykietaPojedyncza = $schematy[$kolekcja]['etykieta_pojedyncza'] ?? 'kategorię';
@@ -347,14 +351,24 @@ if ($kolekcja !== 'cennik'):
               <?php endforeach; ?>
             </div>
             <div class="kolumna-boczna">
-              <?php foreach ($grupyBoczna as $nazwaGrupy => $polaGrupy): ?>
+              <?php foreach ($grupyBoczna as $nazwaGrupy => $polaGrupy):
+                // Karta zwijana, gdy wszystkie jej pola sa opcjonalne; otwarta, jesli cos juz w niej jest.
+                $zwijana = !array_filter($polaGrupy, fn($def) => empty($def['zwiniete']));
+                $otwarta = array_filter(array_keys($polaGrupy), fn($k) => !empty($rekord[$k]) || isset($bledy[$k]));
+                ?>
+                <?php if ($zwijana): ?>
+                <details class="karta karta--zwijana"<?= $otwarta ? ' open' : '' ?>>
+                  <summary><h2><?= htmlspecialchars($nazwaGrupy) ?></h2></summary>
+                <?php else: ?>
                 <div class="karta">
                   <h2><?= htmlspecialchars($nazwaGrupy) ?></h2>
+                <?php endif; ?>
                   <?php foreach ($polaGrupy as $klucz => $def) {
                     cmk_pole($klucz, $def, $rekord, $bledy);
                     if ($klucz === 'profilZl') require __DIR__ . '/inc/rezerwacja.php';
                   } ?>
-                </div>
+                <?= $zwijana ? '</details>' : '</div>' ?>
+
               <?php endforeach; ?>
             </div>
           </div>
@@ -407,7 +421,7 @@ if ($kolekcja !== 'cennik'):
               <div class="wiersz-pozycji" data-wiersz data-indeks="<?= $i ?>" draggable="true"
                 data-szukaj="<?= htmlspecialchars(mb_strtolower($schematy[$kolekcja]['tytul']($it) . ' ' . ($it['podtytul'] ?? $it['opis'] ?? ''), 'UTF-8')) ?>"
                 <?php foreach ($flagi as $grupa => $wartosc): ?>data-filtr-<?= htmlspecialchars($grupa) ?>="<?= htmlspecialchars($wartosc) ?>" <?php endforeach; ?>>
-                <span class="uchwyt-przeciagania" aria-hidden="true">⠿</span>
+                <span class="uchwyt-przeciagania" title="Przeciągnij, żeby zmienić kolejność" aria-hidden="true">⠿</span>
                 <?php if ($miniatura): ?>
                   <img src="../<?= htmlspecialchars($miniatura) ?>" alt="" class="wiersz-miniatura<?= strpos($miniatura, 'assets/promocje/') === 0 ? ' wiersz-miniatura--grafika' : '' ?>">
                 <?php else: ?>
@@ -522,7 +536,7 @@ if ($kolekcja !== 'cennik'):
         <div class="lista-pozycji" id="lista-pozycji" data-reorder-lista>
           <?php foreach ($dane as $i => $kat): $nazwyPozycji = implode(' ', array_column($kat['pozycje'] ?? [], 'nazwa')); ?>
             <div class="wiersz-pozycji" data-wiersz data-indeks="<?= $i ?>" draggable="true" data-szukaj="<?= htmlspecialchars(mb_strtolower(($kat['kategoria'] ?? '') . ' ' . $nazwyPozycji, 'UTF-8')) ?>">
-              <span class="uchwyt-przeciagania" aria-hidden="true">⠿</span>
+              <span class="uchwyt-przeciagania" title="Przeciągnij, żeby zmienić kolejność" aria-hidden="true">⠿</span>
               <div class="wiersz-tresc">
                 <a class="wiersz-tytul" href="edytuj.php?kolekcja=cennik&poz=<?= $i ?>"><?= htmlspecialchars($kat['kategoria'] ?? '(bez nazwy)') ?></a>
                 <div class="wiersz-plakietki"><span class="plakietka plakietka--neutralna"><?= count($kat['pozycje'] ?? []) ?> pozycji</span></div>

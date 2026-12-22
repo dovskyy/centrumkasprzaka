@@ -121,64 +121,86 @@
   function podepnijReorder(kontenerSelektor, elementSelektor, uchwytSelektor) {
     document.querySelectorAll(kontenerSelektor).forEach(function (kontener) {
       var przeciagany = null;
+      var wcisniety = null;
+      var przedRuchem = [];
 
-      var kolejnoscPoczatkowa = Array.from(kontener.querySelectorAll(elementSelektor));
+      function elementy() { return Array.from(kontener.querySelectorAll(elementSelektor)); }
+      function takaSama(kolejnosc) {
+        return elementy().every(function (el, i) { return el === kolejnosc[i]; });
+      }
+      var kolejnoscPoczatkowa = elementy();
 
       // Pasek widoczny tylko gdy kolejnosc rozni sie od zapisanej (cofniecie ruchu go chowa).
-      function odswiezPasekZmiany() {
+      function poRuchu() {
         var pasek = document.getElementById('pasek-kolejnosc');
-        if (!pasek) return;
-        pasek.hidden = Array.from(kontener.querySelectorAll(elementSelektor)).every(function (el, i) {
-          return el === kolejnoscPoczatkowa[i];
+        if (pasek) pasek.hidden = takaSama(kolejnoscPoczatkowa);
+        elementy().forEach(function (el, i, wszystkie) {
+          var gora = el.querySelector('[data-w-gore]');
+          var dol = el.querySelector('[data-w-dol]');
+          if (gora) { gora.disabled = i === 0; gora.dataset.brzeg = i === 0 ? '1' : '0'; }
+          if (dol) { dol.disabled = i === wszystkie.length - 1; dol.dataset.brzeg = dol.disabled ? '1' : '0'; }
         });
+        if (!takaSama(przedRuchem)) kontener.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
+      kontener.addEventListener('mousedown', function (e) { wcisniety = e.target; });
       kontener.addEventListener('dragstart', function (e) {
-        var el = e.target.closest(elementSelektor);
-        if (!el) return;
+        var cel = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+        var el = cel && cel.closest(elementSelektor);
+        // Wiersz rusza tylko za uchwyt. Linki i obrazki przegladarka tez pozwala ciagnac, wiec
+        // drgniecie myszy przy kliknieciu w nazwisko przestawialo liste bez wiedzy uzytkownika.
+        if (!el || !el.draggable || (uchwytSelektor && !(wcisniety && wcisniety.closest(uchwytSelektor)))) {
+          e.preventDefault();
+          return;
+        }
         przeciagany = el;
+        przedRuchem = elementy();
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', '');
         el.classList.add('przeciagany');
       });
-      kontener.addEventListener('dragend', function (e) {
-        var el = e.target.closest(elementSelektor);
-        if (el) el.classList.remove('przeciagany');
-        przeciagany = null;
-        // takze po upuszczeniu poza lista, gdzie 'drop' nie odpala
-        odswiezPasekZmiany();
-      });
       kontener.addEventListener('dragover', function (e) {
+        if (!przeciagany) return;
         e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
         var nad = e.target.closest(elementSelektor);
-        if (!nad || nad === przeciagany || !przeciagany) return;
+        if (!nad || nad === przeciagany) return;
         var rect = nad.getBoundingClientRect();
-        var wSrodku = kontener.classList.contains('galeria-lista')
+        var przed = kontener.classList.contains('galeria-lista')
           ? (e.clientX - rect.left) < rect.width / 2
           : (e.clientY - rect.top) < rect.height / 2;
-        kontener.insertBefore(przeciagany, wSrodku ? nad : nad.nextSibling);
+        kontener.insertBefore(przeciagany, przed ? nad : nad.nextSibling);
       });
-      kontener.addEventListener('drop', function (e) {
-        e.preventDefault();
-        odswiezPasekZmiany();
-        kontener.dispatchEvent(new CustomEvent('cmk:kolejnosc-zmieniona'));
+      kontener.addEventListener('drop', function (e) { if (przeciagany) e.preventDefault(); });
+      kontener.addEventListener('dragend', function (e) {
+        if (!przeciagany) return;
+        przeciagany.classList.remove('przeciagany');
+        przeciagany = null;
+        // Esc albo upuszczenie poza lista = rezygnacja: wraca uklad sprzed ruchu.
+        if (e.dataTransfer.dropEffect === 'none' && !takaSama(przedRuchem)) {
+          var poOstatnim = elementy().pop().nextSibling;
+          przedRuchem.forEach(function (el) { kontener.insertBefore(el, poOstatnim); });
+        }
+        poRuchu();
       });
 
       kontener.querySelectorAll('[data-w-gore], [data-w-dol]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var el = btn.closest(elementSelektor);
-          if (!el) return;
-          if (btn.hasAttribute('data-w-gore') && el.previousElementSibling) {
-            kontener.insertBefore(el, el.previousElementSibling);
-          } else if (btn.hasAttribute('data-w-dol') && el.nextElementSibling) {
-            kontener.insertBefore(el.nextElementSibling, el);
+          przedRuchem = elementy();
+          var i = przedRuchem.indexOf(el);
+          if (btn.hasAttribute('data-w-gore')) {
+            if (i > 0) kontener.insertBefore(el, przedRuchem[i - 1]);
+          } else if (i < przedRuchem.length - 1) {
+            kontener.insertBefore(przedRuchem[i + 1], el);
           }
           btn.focus();
-          odswiezPasekZmiany();
-          kontener.dispatchEvent(new CustomEvent('cmk:kolejnosc-zmieniona'));
+          poRuchu();
         });
       });
     });
   }
-  podepnijReorder('[data-reorder-lista]', '[data-wiersz]');
+  podepnijReorder('[data-reorder-lista]', '[data-wiersz]', '.uchwyt-przeciagania');
   podepnijReorder('.galeria-lista', '.galeria-item');
 
   // Pasek "Kolejność zmieniona": Zapisz przelicza hidden inputs kolejnosc[] wg biezacego DOM,
@@ -200,6 +222,8 @@
       formularzListy.submit();
     });
     if (cofnijBtn) cofnijBtn.addEventListener('click', function () { window.location.reload(); });
+    // Przycisk "Wstecz" potrafi odtworzyc strone z pamieci razem ze starym paskiem i ukladem.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) window.location.reload(); });
   }
 
   /* ---------- Usuwanie: <dialog> zamiast confirm() ---------- */
@@ -397,20 +421,128 @@
     });
   });
 
-  /* ---------- Galeria aktualnosci: usuwanie kafelka + licznik ---------- */
-  document.querySelectorAll('.galeria-lista').forEach(function (lista) {
-    var klucz = lista.dataset.klucz;
-    var licznikEl = document.querySelector('[data-galeria-licznik="' + klucz + '"]');
-    function odswiezLicznik() {
-      if (licznikEl) licznikEl.textContent = lista.querySelectorAll('.galeria-item').length + ' z 8 zdjęć';
+  /* ---------- Aktualnosci: zdjecia, gotowa grafika i podglad okladki ---------- */
+  document.querySelectorAll('[data-obraz-wpisu]').forEach(function (sekcja) {
+    var LIMIT = 8;
+    var zapisane = sekcja.querySelector('.galeria-lista');
+    var noweLista = sekcja.querySelector('[data-galeria-nowe]');
+    var strefa = sekcja.querySelector('[data-dropzone-galeria]');
+    var input = strefa.querySelector('input[type=file]');
+    var licznikEl = sekcja.querySelector('[data-galeria-licznik]');
+    var uwaga = sekcja.querySelector('[data-galeria-uwaga]');
+    var grafiki = sekcja.querySelector('[data-grafiki]');
+    var grafikiPominiete = sekcja.querySelector('[data-grafiki-pominiete]');
+    var domyslna = sekcja.querySelector('[data-grafika-domyslna]');
+    var okladkaObraz = sekcja.querySelector('[data-okladka-obraz]');
+    var okladkaOpis = sekcja.querySelector('[data-okladka-opis]');
+    var typ = document.getElementById('typ');
+    var nowe = []; // { plik, url }
+    var rabatAutomatyczny = false;
+
+    function odswiez() {
+      var zdjecia = sekcja.querySelectorAll('.galeria-item');
+      zdjecia.forEach(function (el, i) { el.classList.toggle('galeria-item--okladka', i === 0); });
+      licznikEl.textContent = zdjecia.length + ' z ' + LIMIT + ' zdjęć'
+        + (zapisane.children.length > 1 ? ' · przeciągnij, żeby zmienić kolejność' : '');
+
+      // Promocja bez wybranej grafiki dostaje na stronie Rabat (cmk_normalizuj_aktualnosci),
+      // wiec zaznaczamy go wprost; po zmianie rodzaju wraca "Bez grafiki".
+      var promocja = !!typ && typ.value === 'promocja';
+      var bezGrafiki = domyslna.querySelector('input');
+      var rabat = grafiki.querySelector('input[value="rabat"]');
+      domyslna.hidden = promocja;
+      if (promocja && bezGrafiki.checked) { rabat.checked = true; rabatAutomatyczny = true; }
+      else if (!promocja && rabatAutomatyczny) { bezGrafiki.checked = true; rabatAutomatyczny = false; }
+
+      var maZdjecia = zdjecia.length > 0;
+      grafiki.hidden = maZdjecia;
+      grafikiPominiete.hidden = !maZdjecia;
+
+      var kafel = grafiki.querySelector('input:checked').closest('label');
+      var obraz = maZdjecia ? zdjecia[0].querySelector('img') : kafel.querySelector('img');
+      okladkaObraz.classList.toggle('okladka-obraz--grafika', !maZdjecia);
+      okladkaObraz.hidden = !obraz;
+      if (obraz) okladkaObraz.src = obraz.src;
+      okladkaOpis.textContent = maZdjecia ? 'Pierwsze zdjęcie'
+        : obraz ? 'Grafika „' + kafel.querySelector('[data-nazwa]').textContent.trim() + '”'
+        : 'Bez obrazu, sam tekst';
     }
-    lista.addEventListener('click', function (e) {
+
+    function zapiszNowe() {
+      var dt = new DataTransfer();
+      nowe.forEach(function (n) { dt.items.add(n.plik); });
+      input.files = dt.files;
+      noweLista.innerHTML = '';
+      nowe.forEach(function (n) {
+        var kafel = document.createElement('div');
+        kafel.className = 'galeria-item galeria-item--nowe';
+        var img = document.createElement('img');
+        img.src = n.url; img.alt = n.plik.name; img.draggable = false;
+        var usun = document.createElement('button');
+        usun.type = 'button'; usun.className = 'galeria-item-x'; usun.textContent = '×';
+        usun.setAttribute('aria-label', 'Usuń ' + n.plik.name);
+        usun.addEventListener('click', function () {
+          nowe.splice(nowe.indexOf(n), 1);
+          URL.revokeObjectURL(n.url);
+          uwaga.hidden = true;
+          zapiszNowe();
+          sekcja.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        kafel.appendChild(img); kafel.appendChild(usun);
+        noweLista.appendChild(kafel);
+      });
+      odswiez();
+    }
+
+    function dodajPliki(pliki) {
+      var pominiete = [];
+      Array.from(pliki).forEach(function (plik) {
+        if (['image/jpeg', 'image/png', 'image/webp'].indexOf(plik.type) === -1) {
+          pominiete.push(plik.name + ' (dozwolone: JPG, PNG, WebP)');
+        } else if (zapisane.children.length + nowe.length >= LIMIT) {
+          pominiete.push(plik.name + ' (limit ' + LIMIT + ' zdjęć)');
+        } else {
+          nowe.push({ plik: plik, url: URL.createObjectURL(plik) });
+        }
+      });
+      uwaga.hidden = !pominiete.length;
+      uwaga.textContent = 'Nie dodano: ' + pominiete.join(', ');
+      zapiszNowe();
+    }
+
+    // Kolejny wybor plikow doklada zdjecia, zamiast zastepowac poprzednie.
+    input.addEventListener('change', function () { dodajPliki(input.files); });
+    ['dragover', 'dragleave', 'drop'].forEach(function (zdarzenie) {
+      strefa.addEventListener(zdarzenie, function (e) {
+        e.preventDefault();
+        strefa.classList.toggle('przeciagane-nad', zdarzenie === 'dragover');
+      });
+    });
+    strefa.addEventListener('drop', function (e) {
+      if (!e.dataTransfer.files.length) return;
+      dodajPliki(e.dataTransfer.files);
+      sekcja.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    zapisane.addEventListener('click', function (e) {
       var usunBtn = e.target.closest('[data-galeria-usun]');
       if (!usunBtn) return;
       usunBtn.closest('.galeria-item').remove();
-      odswiezLicznik();
+      uwaga.hidden = true;
+      sekcja.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    odswiezLicznik();
+    grafiki.addEventListener('change', function () { rabatAutomatyczny = false; });
+    sekcja.addEventListener('change', odswiez);
+    if (typ) typ.addEventListener('change', odswiez);
+    odswiez();
+  });
+
+  /* ---------- Pola widoczne tylko dla wybranego rodzaju wpisu ---------- */
+  document.querySelectorAll('[data-tylko-dla-typu]').forEach(function (pole) {
+    var typ = document.getElementById('typ');
+    if (!typ) return;
+    function odswiez() { pole.hidden = typ.value !== pole.dataset.tylkoDlaTypu; }
+    typ.addEventListener('change', odswiez);
+    odswiez();
   });
 
   /* ---------- Guard post_max_size ---------- */
@@ -423,9 +555,10 @@
       });
       if (suma > 0 && suma > window.CMK_POST_MAX_BAJTOW - 200 * 1024) {
         e.preventDefault();
+        e.stopImmediatePropagation(); // inaczej przycisk Zapisz zostaje zablokowany
         alert('Wybrane zdjęcia są za duże. Limit serwera na jedno przesłanie to ' + Math.round(window.CMK_POST_MAX_BAJTOW / 1024 / 1024) + ' MB. Dodaj mniej zdjęć naraz albo zmniejsz je przed wysłaniem.');
       }
-    });
+    }, true);
   });
 
   /* ---------- Cennik: dodawanie/usuwanie/duplikowanie wierszy pozycji ---------- */
@@ -453,7 +586,7 @@
       podepnijWiersz(wiersz);
       wiersz.querySelector('input').focus();
     });
-    podepnijReorder('#pozycje-lista', '.pozycja-row');
+    podepnijReorder('#pozycje-lista', '.pozycja-row', '.pozycja-uchwyt');
   }
 
   window.CMK_POST_MAX_BAJTOW = window.CMK_POST_MAX_BAJTOW || 0;
