@@ -333,38 +333,27 @@
   .hero-awards__years {
     display:flex;
     align-items:center;
-    gap:8px;
+    gap:12px;
     margin:0;
     padding:0;
     list-style:none;
   }
   .hero-awards__years li {
-    position:relative;
-    isolation:isolate;
-    display:grid;
-    place-items:center;
-    min-width:58px;
-    min-height:46px;
-    font:700 18px/1 var(--font-display);
+    display:flex;
+    align-items:center;
+    gap:5px;
+    font:700 16px/1 var(--font-display);
     font-variant-numeric:tabular-nums;
+  }
+  .hero-awards__years li + li {
+    padding-left:12px;
+    border-left:1px solid rgba(255,255,255,.28);
   }
   .hero-awards__years li::before {
     content:"";
-    position:absolute;
-    z-index:-1;
-    inset:-4px 0;
-    background:url("uploads/znany-lekarz.webp") center / 80px no-repeat;
-    filter:grayscale(100%);
-    opacity:.30;
-  }
-  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-    .hero-awards__years li::before {
-      transition:transform .28s ease, opacity .28s ease;
-    }
-    .hero-awards__years li:hover::before {
-      transform:translateY(-3px) scale(1.06);
-      opacity:.44;
-    }
+    width:22px;
+    height:22px;
+    background:url("assets/symbols/trophy.svg") center / contain no-repeat;
   }
   .hero-phone-btn {
     flex-shrink:0;
