@@ -354,6 +354,7 @@
     z-index:-1;
     inset:-4px 0;
     background:url("uploads/znany-lekarz.webp") center / 80px no-repeat;
+    filter:grayscale(100%);
     opacity:.30;
   }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -453,6 +454,11 @@
   .sekcja-z-linkiem > .link-sekcji { flex-shrink:0; }
   @media (max-width:760px) {
     .sekcja-z-linkiem { flex-direction:column; align-items:flex-start; gap:4px; }
+  }
+  /* Drugi link pod kartami - tylko w ukladzie 1-kolumnowym, gdzie gorny zostaje daleko nad ekranem. */
+  .link-sekcji.zespol-wiecej { display:none; }
+  @media (max-width:780px) {
+    .link-sekcji.zespol-wiecej { display:flex; justify-content:center; margin-top:20px; }
   }
 
   /* Sekcja opinii */
@@ -784,6 +790,10 @@
             </article>
           </sc-for>
         </div>
+        <a class="link-sekcji zespol-wiecej" href="specjalisci.php">
+          Zobacz wszystkich specjalistów
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg>
+        </a>
       </div>
     </section>
 
@@ -930,7 +940,7 @@
             <h2 id="cta-h" style="margin:0 0 12px; font-family:var(--font-display); font-size:var(--text-h2); font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:var(--leading-heading); color:var(--white);">Wolne terminy widoczne online</h2>
             <p style="margin:0; font-size:var(--text-body-lg); line-height:var(--leading-body); color:rgba(255,255,255,.78);">Kalendarz wizyt prowadzimy w serwisie ZnanyLekarz. Można też umówić się telefonicznie w godzinach pracy recepcji.</p>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
+          <div class="cta-guziki" style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarz }}" size="lg" icon="calendar-check" hint-size="auto,56px">Umów wizytę</x-import>
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" variant="onDark" size="lg" icon="phone" hint-size="auto,56px"><?= cmk_tel_etykieta('Zadzwoń') ?></x-import>
           </div>

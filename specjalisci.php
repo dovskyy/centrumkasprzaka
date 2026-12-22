@@ -133,19 +133,18 @@
           <sc-for list="{{ lekarzeWidoczni }}" as="l" hint-placeholder-count="6">
             <article style="height:100%; border-radius:var(--radius-card); overflow:hidden; background:var(--white); border:1px solid var(--border-subtle); box-shadow:var(--shadow-xs); display:flex; flex-direction:column; transition:var(--transition-control);" style-hover="border-color:var(--blue-200); box-shadow:var(--shadow-md);">
               <sc-if value="{{ l.zdjecie }}">
-                <div style="height:240px; background:var(--gradient-wash); overflow:hidden; border-bottom:1px solid var(--border-subtle); position:relative;">
+                <div style="height:240px; background:var(--gradient-wash); overflow:hidden; border-bottom:1px solid var(--border-subtle);">
                   <img src="{{ l.zdjecie }}" alt="{{ l.imie }}" style="display:block; width:100%; height:100%; object-fit:cover; object-position:center 15%;">
-                  <span style="position:absolute; left:14px; top:14px; padding:6px 12px; border-radius:var(--radius-pill); background:rgba(255,255,255,.74); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.9); font-family:var(--font-display); font-size:12.5px; font-weight:var(--weight-semibold); color:var(--navy-900); white-space:nowrap;">{{ l.podtytul }}</span>
                 </div>
               </sc-if>
               <sc-if value="{{ !l.zdjecie }}">
-                <div style="height:240px; background:var(--gradient-wash); display:grid; place-items:center; border-bottom:1px solid var(--border-subtle); position:relative;">
+                <div style="height:240px; background:var(--gradient-wash); display:grid; place-items:center; border-bottom:1px solid var(--border-subtle);">
                   <span style="font-size:13px; line-height:1.5; color:var(--navy-300); text-align:center;">zdjęcie lekarza<br>— do uzupełnienia</span>
-                  <span style="position:absolute; left:14px; top:14px; padding:6px 12px; border-radius:var(--radius-pill); background:rgba(255,255,255,.74); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.9); font-family:var(--font-display); font-size:12.5px; font-weight:var(--weight-semibold); color:var(--navy-900); white-space:nowrap;">{{ l.podtytul }}</span>
                 </div>
               </sc-if>
               <div style="padding:18px 20px 20px; display:flex; flex-direction:column; gap:10px; flex:1;">
                 <h3 style="margin:0; font-family:var(--font-display); font-size:17.5px; font-weight:var(--weight-bold); letter-spacing:var(--tracking-heading); color:var(--navy-900);">{{ l.imie }}</h3>
+                <p style="margin:-4px 0 0; font-size:14px; font-weight:var(--weight-semibold); line-height:1.45; color:var(--navy-700);">{{ l.podtytul }}</p>
                 <p style="margin:0; font-size:14.5px; line-height:1.55; color:var(--text-muted);">{{ l.zakres }}</p>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:auto; padding-top:14px; border-top:1px solid var(--border-subtle);">
                   <span style="font-size:13.5px; color:var(--text-muted);">{{ l.pacjenci }}</span>
@@ -166,8 +165,8 @@
             <h2 id="cta-h" style="margin:0 0 12px; font-family:var(--font-display); font-size:var(--text-h2); font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:var(--leading-heading); color:var(--white);">Nie wiesz, do kogo się zapisać?</h2>
             <p style="margin:0; font-size:var(--text-body-lg); line-height:var(--leading-body); color:rgba(255,255,255,.78);">Zadzwoń do rejestracji — pomożemy wybrać specjalistę i najbliższy wolny termin.</p>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" size="lg" icon="phone" hint-size="auto,56px"><?= cmk_tel_etykieta('Zadzwoń do rejestracji') ?></x-import>
+          <div class="cta-guziki" style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
+            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" size="lg" icon="phone" hint-size="auto,56px"><?= cmk_tel_etykieta('Zadzwoń') ?></x-import>
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" onClick="{{ otworzKalendarz }}" variant="onDark" size="lg" icon="calendar-check" hint-size="auto,56px">Umów wizytę</x-import>
           </div>
         </div>

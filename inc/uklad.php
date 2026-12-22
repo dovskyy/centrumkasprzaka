@@ -232,6 +232,10 @@ function cmk_uklad_css(): void { ?>
     .tel-na-telefon { display:none; }
     .tel-na-desktop { display:inline; letter-spacing:.02em; }
   }
+  /* Przyciski w granatowych boksach CTA: na telefonie jeden pod drugim, na cala szerokosc boksu. */
+  @media (max-width:620px) {
+    .cta-guziki { width:100%; flex-direction:column; }
+  }
 <?php }
 
 // Etykieta przycisku tel: - na telefonie $napis, na komputerze numer telefonu.

@@ -134,8 +134,8 @@
             <h2 id="cta-h" style="margin:0 0 12px; font-family:var(--font-display); font-size:var(--text-h2); font-weight:var(--weight-extrabold); letter-spacing:var(--tracking-display); line-height:var(--leading-heading); color:var(--white);">Masz pytanie o cenę wizyty?</h2>
             <p style="margin:0; font-size:var(--text-body-lg); line-height:var(--leading-body); color:rgba(255,255,255,.78);">Zadzwoń do rejestracji — podpowiemy dokładny koszt przed umówieniem terminu.</p>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
-            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" size="lg" icon="phone" hint-size="auto,56px"><?= cmk_tel_etykieta('Zadzwoń do rejestracji') ?></x-import>
+          <div class="cta-guziki" style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
+            <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" as="a" href="tel:+48727500085" size="lg" icon="phone" hint-size="auto,56px"><?= cmk_tel_etykieta('Zadzwoń') ?></x-import>
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" onClick="{{ otworzKalendarz }}" variant="onDark" size="lg" icon="calendar-check" hint-size="auto,56px">Umów wizytę</x-import>
           </div>
         </div>
