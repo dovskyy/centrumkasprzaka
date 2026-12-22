@@ -27,5 +27,5 @@ jobs:
           TARGET: ${{ secrets.REMOTE_PATH }}
           SOURCE: "./"
           ARGS: "-avzr --delete"
-          EXCLUDE: "/.git*, /.github/, /.idea/, /.thumbnail, /cmk2.iml, /data/, /uploads/, /panel.php, /panel/_attempts.json"
+          EXCLUDE: "/.git*, /.github/, /.idea/, /.thumbnail, /cmk2.iml, /data/, /uploads/, /panel.php, /panel/_attempts.json, /panel/config.php"
           SCRIPT_BEFORE: "mkdir -p ${{ secrets.REMOTE_PATH }}"
