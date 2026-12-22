@@ -386,6 +386,11 @@
     .hero-phone-btn { width:56px !important; padding:0 !important; }
     .hero-phone-label { display:none; }
   }
+  /* Telefony: "Umow" wypelnia wiersz, a przycisk telefonu konczy sie na prawym marginesie. */
+  @media (max-width:620px) {
+    .hero-guziki { flex-wrap:nowrap !important; }
+    .hero-guziki .cta-book-btn { flex:1; }
+  }
 
   @media (max-width: 900px) {
     .hero-bg-img {
@@ -660,7 +665,7 @@
               <li>2024</li>
             </ul>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
+          <div class="hero-guziki" style="display:flex; flex-wrap:wrap; gap:12px; white-space:nowrap;">
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="cta-book-btn" onClick="{{ otworzKalendarz }}" size="lg" icon="calendar-check" hint-size="auto,56px">Umów wizytę online</x-import>
             <x-import component-from-global-scope="CMKasprzakaDesignSystem_10ef77.Button" class="hero-phone-btn" aria-label="Zadzwoń do rejestracji, <?= CMK_TELEFON ?>" as="a" href="<?= CMK_TELEFON_HREF ?>" variant="onDark" size="lg" icon="phone" hint-size="auto,56px"><span class="hero-phone-label">Zadzwoń: <?= CMK_TELEFON ?></span></x-import>
           </div>
